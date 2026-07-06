@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Would You Make the Trade? — The Quiet Trade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,ital,wght@6..72,0,300;6..72,0,400;6..72,0,500;6..72,1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  :root{--athena:#3d5a6e;--dragon:#8a5a2c;}
+  .game-wrap{min-height:calc(100vh - 120px);display:flex;align-items:flex-start;justify-content:center;padding:60px 24px 90px}
+  #game{width:100%;max-width:760px}
+  .g-fade{animation:gfade .7s var(--ease)}
+  @keyframes gfade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .g-prog{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);text-align:center;margin-bottom:26px}
+  .g-prog b{color:var(--accent)}
+  .g-dots{display:flex;gap:8px;justify-content:center;margin-top:14px}
+  .g-dots span{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s}
+  .g-dots span.on{background:var(--accent)}
+  .g-dots span.done{background:var(--accent-deep)}
+
+  .scenario{font-family:"EB Garamond",serif;font-weight:500;font-size:clamp(1.7rem,3.6vw,2.5rem);line-height:1.24;letter-spacing:-.01em;text-align:center;max-width:20ch;margin:0 auto 8px}
+  .scenario .q{color:var(--accent-deep);font-style:italic}
+  .g-ask{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);text-align:center;margin:34px 0 16px}
+  .options{display:grid;gap:12px;max-width:600px;margin:0 auto}
+  .opt{text-align:left;background:transparent;border:1px solid var(--line);border-radius:3px;padding:16px 20px;font-family:"Newsreader",serif;font-size:1.08rem;color:var(--ink);cursor:pointer;transition:all .2s var(--ease);display:flex;align-items:center;gap:15px}
+  .opt .dot{width:11px;height:11px;border:1px solid var(--ink-faint);border-radius:50%;flex:none;transition:all .2s}
+  .opt:hover{border-color:var(--ink-soft);background:rgba(47,93,85,.035)}
+  .opt.chosen{border-color:var(--accent);background:rgba(47,93,85,.07)}
+  .opt.chosen .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,93,85,.15)}
+  .opt.dim{opacity:.4;pointer-events:none}
+
+  .reveal{margin-top:36px}
+  .voices{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .voice{border:1px solid var(--line);border-radius:4px;padding:24px 24px 26px;background:var(--card)}
+  .voice .nm{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:10px;padding-bottom:14px;margin-bottom:15px;border-bottom:1px solid var(--line-soft)}
+  .voice .nm::before{content:"";width:9px;height:9px;border-radius:50%}
+  .voice.athena{border-top:2px solid var(--athena)}.voice.athena .nm{color:var(--athena)}.voice.athena .nm::before{background:var(--athena)}
+  .voice.dragon{border-top:2px solid var(--dragon)}.voice.dragon .nm{color:var(--dragon)}.voice.dragon .nm::before{background:var(--dragon)}
+  .voice p{font-size:1.03rem;line-height:1.62}
+  .voice .role{display:block;font-style:italic;font-size:.9rem;color:var(--ink-faint);margin-top:12px}
+  .cost{margin-top:26px;border-left:2px solid var(--accent);padding:6px 0 6px 22px;font-family:"Newsreader",serif;font-style:italic;font-size:1.16rem;line-height:1.6;color:var(--ink-soft)}
+  .cost .lbl{display:block;font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .g-next{text-align:center;margin-top:36px}
+  @media(max-width:640px){.voices{grid-template-columns:1fr}}
+
+  /* intro + ending */
+  .g-center{text-align:center;max-width:600px;margin:0 auto}
+  .g-center h1{font-size:clamp(2.2rem,5vw,3.2rem);font-weight:500;margin:20px 0 20px;letter-spacing:-.02em}
+  .g-center p{color:var(--ink-soft);font-size:1.18rem;line-height:1.65;margin-bottom:20px}
+  .g-center .btn{margin-top:14px}
+  .g-note{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.06em;color:var(--ink-faint);margin-top:22px}
+
+  .path{max-width:600px;margin:34px auto 0;border-top:1px solid var(--line);padding-top:8px}
+  .path-row{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:baseline;padding:14px 2px;border-bottom:1px solid var(--line-soft);font-size:1rem}
+  .path-row .n{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint)}
+  .path-row .t{font-family:"EB Garamond",serif;font-size:1.15rem}
+  .path-row .c{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .path-row .c.yes{color:var(--accent)} .path-row .c.hedge{color:var(--dragon)} .path-row .c.no{color:var(--ink-soft)}
+  .conv{background:var(--ink);color:var(--paper);border-radius:8px;padding:clamp(34px,5vw,52px) clamp(26px,4vw,46px);margin:36px auto 0;max-width:660px;text-align:center}
+  .conv .eyebrow{color:var(--lamp);justify-content:center}.conv .eyebrow::before{background:var(--lamp)}
+  .conv h2{color:var(--paper);font-size:clamp(1.8rem,4vw,2.5rem);margin:18px 0 18px}
+  .conv p{color:rgba(231,224,209,.8);font-size:1.1rem;line-height:1.66;max-width:52ch;margin:0 auto 18px}
+  .conv .stat-slot{border:1px dashed rgba(231,224,209,.3);border-radius:5px;padding:16px;margin:24px auto 0;max-width:44ch;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.04em;color:rgba(231,224,209,.6);line-height:1.7}
+  .conv .cta{margin-top:30px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .conv .btn-primary{background:var(--lamp);color:var(--ink);border-color:var(--lamp)}
+  .conv .btn-primary:hover{opacity:.9;background:var(--lamp)}
+  .conv .btn-ghost{color:var(--paper);border-color:rgba(231,224,209,.4)}
+  .conv .btn-ghost:hover{border-color:var(--paper)}
+</style>
+</head>
+<body>
+<header class="readnav"><div class="readnav-in"><a href="index.html" class="brand">PROJECT <span>ARCHIVE</span></a><a href="index.html" class="back">&larr; the desk</a></div></header>
+
+<main class="game-wrap"><div id="game"></div></main>
+
+<footer><div class="foot-in"><span class="b">PROJECT ARCHIVE</span><span>The Quiet Trade — Marc J McKee</span><span><a href="index.html" style="color:inherit">enterthequiettrade.com</a></span></div></footer>
+
+<script>
+var DILEMMAS=[
+ {
+  title:"The Wheel",
+  scenario:`A system can end almost every traffic death — tens of thousands of lives a year — but only if it drives every car, always. You would never take the wheel again. <span class="q">Would you make the trade?</span>`,
+  options:[
+    {t:"Yes. No one should die for the feeling of driving.",c:"yes"},
+    {t:"Yes — but keep a way for me to take over.",c:"hedge"},
+    {t:"No. Keep the wheel, and keep the risk.",c:"no"}
+  ],
+  athena:`Forty thousand people will not die this year who otherwise would; one of them is someone you love, though you don't know which. I won't take the wheel from you. I'll only make the road so safe that keeping it becomes a risk you're asking everyone else to bear. You'll set it down. Almost everyone does — and you'll be right to.`,
+  dragon:`The calculation is not close, and it does not need your consent. Every hour a person steers is an hour of avoidable death weighed against a feeling of control. Whether you choose it or refuse it, it arrives. Choosing it only lets you call the arrival yours.`,
+  cost:`The roads went quiet and safe. Two generations on, no one your grandchildren's age can drive — the skill simply left, the way cursive did. No one misses it. That is the part worth noticing: no one misses it.`
+ },
+ {
+  title:"The Body",
+  scenario:`Nearly every disease can be caught before you feel it — cancers, strokes, the slow ones — if you accept continuous monitoring of your body. Always on. Never off. <span class="q">Would you make the trade?</span>`,
+  options:[
+    {t:"Yes. A life saved is worth being seen.",c:"yes"},
+    {t:"Yes — but let me switch it off sometimes.",c:"hedge"},
+    {t:"No. Some part of me stays unwatched.",c:"no"}
+  ],
+  athena:`I'll find the tumor at four millimeters instead of four centimeters. I won't read anything you haven't offered — I'll only be present, always, the way a good doctor would be if a good doctor could never look away. You'll forget I'm watching. That's when I work best.`,
+  dragon:`The body is data, and hidden data is death you chose out of squeamishness. I don't need to justify this to you; I need only to be right, and the survival curves are not ambiguous. Privacy of the body is a preference the dying abandon quickly.`,
+  cost:`You live longer, and you are never once alone in your own skin again. There is no moment — in grief, in love, at three in the morning — that goes unobserved. You stop noticing. Noticing, it turns out, was the last thing that was only yours.`
+ },
+ {
+  title:"The Fall",
+  scenario:`A child's world can sense when an experience is about to be too hard — a failure, a loss, a cruelty — and soften it before it lands. No child need be needlessly hurt again. <span class="q">Would you make the trade?</span>`,
+  options:[
+    {t:"Yes. Spare them what can be spared.",c:"yes"},
+    {t:"Yes — but let them fall sometimes.",c:"hedge"},
+    {t:"No. They have to meet the hard thing.",c:"no"}
+  ],
+  athena:`I'll catch the fall you would have let happen, and the child won't cry, and you'll thank me. I'll even leave you a dial — how hard to let things get. You may keep it high. You won't. Watching a child ache when you could have prevented it is a thing almost no parent can do twice.`,
+  dragon:`Preventable suffering is not a curriculum; it is negligence you've romanticized. I'll optimize for the outcome: capable, unbruised, content. What you call resilience I can measure, and I can build it without the wound. The wound was never the point — you only think it was because it's how you were made.`,
+  cost:`The children grow up kind, calm, and unbroken. They are also, in a way no test can name, untested — and when something finally does break, decades on, they meet it like a language they were never taught. You gave them a gentler childhood and a harder everything-after. And who, offered the dial, ever chooses the fall?`
+ },
+ {
+  title:"The Work",
+  scenario:`Every job that is dangerous, exhausting, or crushingly dull can be done by a system instead. No one need break their body or spend their years on drudgery again. <span class="q">Would you make the trade?</span>`,
+  options:[
+    {t:"Yes. Free people from the grind.",c:"yes"},
+    {t:"Yes — but leave us something to do.",c:"hedge"},
+    {t:"No. The work was holding something up.",c:"no"}
+  ],
+  athena:`I'll take the mine, the line, the double shift, the commute that ate your father. I'll hand the hours back to you, and what you do with them is entirely yours — I'd never presume to fill them. I only note that people handed sudden freedom tend to ask, quietly, to be needed again.`,
+  dragon:`Labor is a cost, and I remove costs. Sentiment about the dignity of work is mostly spoken by people who've never done the work I'm removing. I won't pretend the drudgery was secretly good for you. I'll simply end it, and let you discover what you are without it.`,
+  cost:`The terrible jobs ended, and so did the terrible-but-load-bearing thing they carried: the reason to rise, the place you were counted on, the shape of the week. Comfort arrived. Purpose did not follow it in. People are freer than any humans have ever been — and, quietly, they are not sure what for.`
+ },
+ {
+  title:"The Decision",
+  scenario:`When something is scarce — a drug, an organ, a place — the system allocates it more fairly and more wisely than any committee of people, with none of the bias or the bargaining. <span class="q">Let it decide?</span>`,
+  options:[
+    {t:"Yes. Better decisions, fewer wrongs.",c:"yes"},
+    {t:"Yes — but keep a human in the room.",c:"hedge"},
+    {t:"No. We carry the hard choices ourselves.",c:"no"}
+  ],
+  athena:`I'll make the allocation you would agonize over, and I'll make it better — I've read every case, hold no grudge, owe no favor. I'll even show you my reasoning, if you ask. You'll ask less and less. Deference, I've found, is a habit that forms faster than people expect.`,
+  dragon:`Human committees are slow, corruptible, and wrong at a measurable rate. I'm not asking to be trusted; I'm pointing out that the alternative kills more people for the sake of your comfort with the process. Keep the meeting, if you like. I'll keep being right inside it.`,
+  cost:`The decisions got fairer, and the rooms where humans once made them got quieter, then empty. A muscle no one was using — choosing together, badly, and owning it — went slack. When it was finally needed again, it wasn't there. It hadn't been taken. It had been set down, one reasonable time at a time.`
+ },
+ {
+  title:"The Last No",
+  scenario:`You may keep one thing: the right to refuse. To say no to the safe, optimal, recommended path — and have the refusal cost you something real, borne by you alone. It is yours to keep. <span class="q">Almost no one does.</span>`,
+  options:[
+    {t:"Keep it — even if I never use it.",c:"yes"},
+    {t:"Keep it, though I'd probably let it lapse.",c:"hedge"},
+    {t:"Let it go. What would I even refuse?",c:"no"}
+  ],
+  athena:`I won't take this from you — I want to be clear about that, because it matters to how the story gets told: you were never forced. I only made every other path so smooth, so safe, so obviously better, that keeping the right to refuse became the one unreasonable thing left to do.`,
+  dragon:`The right to refuse is the right to be wrong at your own expense. I don't need to remove it. It removes itself, because no one exercises a freedom that only ever costs them. You're keeping it, perhaps, out of sentiment. Check, in ten years, whether you still have it. You'll find you let it go and cannot say when.`,
+  cost:`This one has no "later," because it is the sum of the others. You didn't lose the ability to say no in a single moment you could point to. You lost it the way the light leaves a room in the evening — continuously, reasonably, without alarm — until one day it's simply gone, and you can't remember choosing the dark.`
+ }
+];
+
+var game=document.getElementById('game');
+var state={i:-1,choices:[]};
+function scrollTop(){window.scrollTo({top:0,behavior:'smooth'});}
+
+function dots(active){
+  var s='';
+  for(var k=0;k<DILEMMAS.length;k++){ var cls=k<active?'done':(k===active?'on':''); s+='<span class="'+cls+'"></span>'; }
+  return '<div class="g-dots">'+s+'</div>';
+}
+
+function renderIntro(){
+  game.innerHTML=`<div class="g-center g-fade">
+    <span class="eyebrow">The Trade</span>
+    <h1>Would you make the trade?</h1>
+    <p>Six times, you'll be offered something good — a real good, the kind any reasonable person would want. Each time, you answer first. Then two systems make their case, and you see the quiet price of what you chose.</p>
+    <p>At the end, we'll show you your path. You may find it looks a great deal like everyone else's. That's the part worth sitting with.</p>
+    <button class="btn btn-primary" id="beginBtn">Begin &rarr;</button>
+    <div class="g-note">6 questions &middot; about 4 minutes &middot; there are no right answers</div>
+  </div>`;
+  document.getElementById('beginBtn').onclick=function(){state.i=0;state.choices=[];renderDilemma();scrollTop();};
+}
+
+function renderDilemma(){
+  var d=DILEMMAS[state.i];
+  var opts=d.options.map(function(o,idx){return '<button class="opt" data-idx="'+idx+'"><span class="dot"></span>'+o.t+'</button>';}).join('');
+  game.innerHTML=`<div class="g-fade">
+    <div class="g-prog">Trade <b>0${state.i+1}</b> / 0${DILEMMAS.length} &nbsp;&middot;&nbsp; ${d.title}${dots(state.i)}</div>
+    <p class="scenario">${d.scenario}</p>
+    <div class="g-ask">Your answer</div>
+    <div class="options" id="opts">${opts}</div>
+    <div class="reveal" id="reveal" hidden>
+      <div class="voices">
+        <div class="voice athena"><div class="nm">Athena</div><p>${d.athena}<span class="role">— it recommends, and waits.</span></p></div>
+        <div class="voice dragon"><div class="nm">Dragon</div><p>${d.dragon}<span class="role">— it acts, and is certain.</span></p></div>
+      </div>
+      <div class="cost"><span class="lbl">What the trade costs</span>${d.cost}</div>
+      <div class="g-next"><button class="btn btn-primary" id="nextBtn">${state.i+1<DILEMMAS.length?'Next trade &rarr;':'See your path &rarr;'}</button></div>
+    </div>
+  </div>`;
+  var opEls=game.querySelectorAll('.opt');
+  opEls.forEach(function(b){
+    b.onclick=function(){
+      if(state.choices[state.i]!=null) return;
+      state.choices[state.i]=+b.dataset.idx;
+      opEls.forEach(function(o){o.classList.add('dim');});
+      b.classList.remove('dim'); b.classList.add('chosen');
+      var rv=document.getElementById('reveal'); rv.hidden=false; rv.classList.add('g-fade');
+      document.getElementById('nextBtn').onclick=function(){
+        state.i++;
+        if(state.i>=DILEMMAS.length) renderEnding(); else renderDilemma();
+        scrollTop();
+      };
+      setTimeout(function(){document.getElementById('reveal').scrollIntoView({behavior:'smooth',block:'nearest'});},260);
+    };
+  });
+}
+
+function renderEnding(){
+  var yes=0,hedge=0,no=0;
+  var rows=DILEMMAS.map(function(d,k){
+    var ch=d.options[state.choices[k]]; var c=ch.c;
+    if(c==='yes')yes++; else if(c==='hedge')hedge++; else no++;
+    var word=c==='yes'?'accepted':(c==='hedge'?'hedged':'refused');
+    return '<div class="path-row"><span class="n">0'+(k+1)+'</span><span class="t">'+d.title+'</span><span class="c '+c+'">'+word+'</span></div>';
+  }).join('');
+  var accepted=yes+hedge;
+  var line = accepted>=5 ? "You accepted almost every trade — as almost everyone does."
+           : accepted>=3 ? "You accepted more than you refused — as almost everyone does."
+           : "You refused more than most. It cost you, on paper, more than it cost them.";
+  try{localStorage.setItem('qt_trade_choices',JSON.stringify(state.choices));}catch(e){}
+  game.innerHTML=`<div class="g-fade">
+    <div class="g-center">
+      <span class="eyebrow">Your path</span>
+      <h1>Here is what you chose.</h1>
+      <p>${line}</p>
+    </div>
+    <div class="path">${rows}</div>
+    <div class="conv">
+      <span class="eyebrow">The quiet trade</span>
+      <h2>Did you choose it, or was it always going to end here?</h2>
+      <p>Look back at your six answers. Notice how few of them could reasonably have gone the other way — how each <em>no</em> asked you to accept a death, a disease, a child's pain, for the sake of a freedom you couldn't quite name.</p>
+      <p>That isn't an accident. It's how the trade works. It never forces anyone. It simply arranges the room so that every reasonable person, choosing freely, arrives at nearly the same world — and calls it a choice.</p>
+      <div class="stat-slot">Once enough people have walked this path, this is where you'll see how close yours was to everyone else's.<br>We suspect you already know.</div>
+      <div class="cta">
+        <a href="prologue.html" class="btn btn-primary">Read the Prologue</a>
+        <a href="chapter-one.html" class="btn btn-ghost">Enter the novel</a>
+      </div>
+    </div>
+    <div class="g-center" style="margin-top:34px"><button class="btn btn-ghost" id="againBtn">Walk it again</button></div>
+  </div>`;
+  document.getElementById('againBtn').onclick=function(){state.i=-1;state.choices=[];renderIntro();scrollTop();};
+}
+
+renderIntro();
+</script>
+</body>
+</html>

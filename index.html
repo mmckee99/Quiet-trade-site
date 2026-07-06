@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Archive — The Quiet Trade</title>
+<meta name="description" content="An interactive companion to the novel The Quiet Trade by Marc McKee. Sit with the questions a perfectly optimized world would ask us.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,ital,wght@6..72,0,300;6..72,0,400;6..72,0,500;6..72,1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#e7e0d1;
+    --paper-2:#ded6c4;
+    --card:#efe9dd;
+    --ink:#1b1a15;
+    --ink-soft:#585245;
+    --ink-faint:#8a8371;
+    --line:#c9c0ac;
+    --line-soft:#d6cdba;
+    --accent:#2f5d55;      /* enamel green — the lamp shade & tin mug */
+    --accent-deep:#234943;
+    --athena:#3d5a6e;      /* western system — cool slate */
+    --dragon:#8a5a2c;      /* eastern system — warm bronze */
+    --lamp:#c69a54;        /* warm lamplight, used sparingly */
+    --maxw:1160px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Newsreader",Georgia,serif;
+    font-size:19px;line-height:1.65;font-weight:400;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  /* subtle paper grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(198,154,84,.05), transparent 42%),
+      radial-gradient(circle at 88% 78%, rgba(47,93,85,.04), transparent 50%);
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 40px;position:relative;z-index:1}
+  a{color:inherit;text-decoration:none}
+
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:500;
+    letter-spacing:.28em;text-transform:uppercase;color:var(--accent);
+    display:inline-flex;align-items:center;gap:14px;
+  }
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--accent);opacity:.55}
+
+  h1,h2,h3{font-family:"EB Garamond",Georgia,serif;font-weight:400;line-height:1.04;letter-spacing:-.015em}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(231,224,209,0);backdrop-filter:blur(0px);
+    border-bottom:1px solid transparent;transition:border-color .5s,background .5s,backdrop-filter .5s;
+  }
+  header.nav.scrolled{border-bottom-color:var(--line);background:rgba(231,224,209,.82);backdrop-filter:blur(10px);}
+  /* while in the room (before the sections), the bar recedes to just the wordmark */
+  html.fx header.nav:not(.past-room) .nav-links{opacity:0;pointer-events:none;transition:opacity .4s}
+  html.fx header.nav:not(.past-room) .brand{color:var(--paper)}
+  header.nav .nav-links{transition:opacity .4s}
+  .nav-in{max-width:var(--maxw);margin:0 auto;padding:18px 40px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;letter-spacing:.24em;text-transform:uppercase}
+  .brand span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:34px}
+  .nav-links a{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);transition:color .25s}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-cta{
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--paper)!important;background:var(--accent);padding:9px 18px;border-radius:2px;transition:background .25s
+  }
+  .nav-cta:hover{background:var(--accent-deep)}
+  @media(max-width:860px){.nav-links a:not(.nav-cta){display:none}}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:78px 0 90px;position:relative}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center}
+  .hero h1{font-size:clamp(2.6rem,5.6vw,4.5rem);font-weight:340;margin:26px 0 0;letter-spacing:-.02em}
+  .hero h1 em{font-style:italic;font-weight:340;color:var(--accent-deep)}
+  .hero-sub{margin-top:28px;font-size:1.18rem;line-height:1.6;color:var(--ink-soft);max-width:34ch}
+  .hero-actions{margin-top:38px;display:flex;gap:16px;flex-wrap:wrap}
+  .btn{
+    font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+    padding:15px 26px;border-radius:2px;cursor:pointer;border:1px solid var(--accent);transition:all .28s var(--ease);display:inline-block
+  }
+  .btn-primary{background:var(--accent);color:var(--paper)}
+  .btn-primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--ink);}
+
+  .cover-frame{position:relative;justify-self:center}
+  .cover-frame::before{ /* lamplight behind the artifact */
+    content:"";position:absolute;inset:-14% -10% -6% -10%;z-index:0;
+    background:radial-gradient(ellipse at 62% 44%, rgba(198,154,84,.28), transparent 66%);
+    filter:blur(8px);
+  }
+  .cover-frame img{
+    position:relative;z-index:1;width:100%;max-width:360px;height:auto;display:block;
+    border:1px solid rgba(27,26,21,.14);
+    box-shadow:0 2px 2px rgba(27,26,21,.05),0 22px 48px -18px rgba(27,26,21,.55);
+    border-radius:2px;
+  }
+  .cover-cap{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--ink-faint);text-align:center;margin-top:18px;line-height:1.9}
+  .cover-cap b{color:var(--ink-soft);font-weight:500}
+
+  /* ---------- SECTION SCAFFOLD ---------- */
+  section.band{padding:96px 0;border-top:1px solid var(--line-soft)}
+  .band-head{max-width:60ch}
+  .band-head h2{font-size:clamp(2rem,4vw,3rem);font-weight:360;margin:22px 0 0}
+  .lead{font-size:1.28rem;line-height:1.62;color:var(--ink-soft);margin-top:24px;max-width:56ch}
+
+  /* ---------- THE TRADE ---------- */
+  #trade{background:var(--paper-2)}
+  .trade-card{
+    margin-top:44px;background:var(--card);border:1px solid var(--line);border-radius:4px;
+    padding:clamp(28px,4vw,52px);position:relative;overflow:hidden;
+  }
+  .trade-tag{position:absolute;top:0;right:0;font-family:"IBM Plex Mono",monospace;font-size:11px;
+    letter-spacing:.18em;color:var(--ink-faint);padding:10px 16px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);text-transform:uppercase}
+  .scenario{font-family:"EB Garamond",serif;font-weight:340;font-size:clamp(1.5rem,3vw,2.15rem);line-height:1.28;max-width:24ch;letter-spacing:-.01em}
+  .scenario b{color:var(--accent-deep);font-weight:500;font-style:italic}
+  .q-label{margin-top:34px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
+  .options{margin-top:16px;display:grid;gap:12px;max-width:640px}
+  .opt{
+    text-align:left;background:transparent;border:1px solid var(--line);border-radius:3px;
+    padding:16px 20px;font-family:"Newsreader",serif;font-size:1.06rem;color:var(--ink);cursor:pointer;
+    transition:all .2s var(--ease);display:flex;align-items:center;gap:16px;width:100%;
+  }
+  .opt .dot{width:11px;height:11px;border:1px solid var(--ink-faint);border-radius:50%;flex:none;transition:all .2s}
+  .opt:hover{border-color:var(--ink-soft);background:rgba(47,93,85,.035)}
+  .opt.chosen{border-color:var(--accent);background:rgba(47,93,85,.07)}
+  .opt.chosen .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,93,85,.15)}
+  .opt.dimmed{opacity:.45}
+
+  .reveal{max-height:0;opacity:0;overflow:hidden;transition:max-height .8s var(--ease),opacity .7s ease}
+  .reveal.open{max-height:1600px;opacity:1}
+  .voices{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .voice{border:1px solid var(--line);border-radius:3px;padding:26px 26px 28px;background:var(--paper)}
+  .voice .name{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;gap:10px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--line-soft)}
+  .voice .name::before{content:"";width:9px;height:9px;border-radius:50%}
+  .voice.athena{border-top:2px solid var(--athena)}
+  .voice.athena .name{color:var(--athena)} .voice.athena .name::before{background:var(--athena)}
+  .voice.dragon{border-top:2px solid var(--dragon)}
+  .voice.dragon .name{color:var(--dragon)} .voice.dragon .name::before{background:var(--dragon)}
+  .voice p{font-size:1.05rem;line-height:1.6;color:var(--ink)}
+  .voice .who{display:block;font-family:"Newsreader",serif;font-style:italic;font-size:.92rem;color:var(--ink-faint);margin-top:14px;text-transform:none;letter-spacing:0}
+
+  .tally{margin-top:30px;border-top:1px solid var(--line-soft);padding-top:26px}
+  .tally-h{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:18px}
+  .bar-row{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin-bottom:11px;font-size:.98rem}
+  .bar-track{grid-column:1/-1;height:7px;background:var(--paper-2);border-radius:4px;overflow:hidden;margin-top:5px}
+  .bar-fill{height:100%;width:0;background:var(--accent);border-radius:4px;transition:width 1s var(--ease)}
+  .bar-row.you .lbl{color:var(--accent-deep);font-weight:500}
+  .bar-row.you .lbl::after{content:" · you";font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--accent)}
+  .pct{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-soft)}
+  .trade-foot{margin-top:30px;font-family:"Newsreader",serif;font-style:italic;font-size:1.12rem;line-height:1.55;color:var(--ink-soft);border-left:2px solid var(--accent);padding-left:20px;max-width:60ch}
+  .recorded{margin-top:22px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.06em;color:var(--ink-faint);text-transform:none}
+
+  @media(max-width:720px){.voices{grid-template-columns:1fr}}
+
+  /* ---------- THE BOOK ---------- */
+  .book-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:46px;align-items:start}
+  .prose p{margin-bottom:20px;font-size:1.14rem;line-height:1.66}
+  .prose p .drop{color:var(--accent-deep);font-weight:500}
+  .comps{border-left:1px solid var(--line);padding-left:28px}
+  .comps .eyebrow{margin-bottom:20px}
+  .comp{padding:14px 0;border-bottom:1px solid var(--line-soft)}
+  .comp:last-child{border-bottom:none}
+  .comp .t{font-family:"EB Garamond",serif;font-size:1.18rem;font-weight:400}
+  .comp .a{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;color:var(--ink-faint);text-transform:uppercase;margin-top:3px}
+  @media(max-width:760px){.book-grid{grid-template-columns:1fr;gap:36px}.comps{border-left:none;border-top:1px solid var(--line);padding-left:0;padding-top:28px}}
+
+  /* ---------- CHAPTER ONE ---------- */
+  .chapter{margin-top:40px;max-width:60ch;font-size:1.2rem;line-height:1.8;color:var(--ink)}
+  .chapter .first::first-letter{font-family:"EB Garamond",serif;font-size:3.2em;line-height:.8;float:left;padding:6px 12px 0 0;color:var(--accent-deep);font-weight:400}
+  .chapter p{margin-bottom:22px}
+  .fade-tail{position:relative}
+  .fade-tail::after{content:"";position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(transparent,var(--paper));pointer-events:none}
+
+  /* ---------- ARCHIVE ---------- */
+  #archive{background:var(--paper-2)}
+  .arch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px}
+  .artifact{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:26px;transition:transform .3s var(--ease),box-shadow .3s}
+  .artifact:hover{transform:translateY(-3px);box-shadow:0 18px 34px -20px rgba(27,26,21,.4)}
+  .artifact .meta{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dragon);padding-bottom:14px;margin-bottom:16px;border-bottom:1px dashed var(--line)}
+  .artifact .title{font-family:"EB Garamond",serif;font-size:1.24rem;font-weight:400;margin-bottom:12px;line-height:1.2}
+  .artifact p{font-size:1rem;line-height:1.55;color:var(--ink-soft)}
+  .arch-note{margin-top:30px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;color:var(--ink-faint)}
+  @media(max-width:820px){.arch-grid{grid-template-columns:1fr}}
+
+  /* ---------- JOURNAL ---------- */
+  .jrnl{margin-top:44px;border-top:1px solid var(--line)}
+  .jrnl a{display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:baseline;padding:24px 4px;border-bottom:1px solid var(--line-soft);transition:padding .3s var(--ease),background .3s}
+  .jrnl a:hover{padding-left:16px;background:rgba(47,93,85,.03)}
+  .jrnl .no{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-faint);letter-spacing:.1em}
+  .jrnl .ti{font-family:"EB Garamond",serif;font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:360}
+  .jrnl .ti small{display:block;font-family:"Newsreader",serif;font-size:1rem;color:var(--ink-soft);font-weight:400;margin-top:6px;max-width:52ch;line-height:1.5}
+  .jrnl .arrow{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:1.1rem;opacity:0;transition:opacity .3s,transform .3s}
+  .jrnl a:hover .arrow{opacity:1;transform:translateX(4px)}
+  @media(max-width:640px){.jrnl a{grid-template-columns:1fr}.jrnl .no,.jrnl .arrow{display:none}}
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;margin-top:44px;align-items:start}
+  .about-grid .k{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);line-height:2}
+  .about-grid .k b{color:var(--ink);font-weight:500}
+  .about-grid .bio p{font-size:1.16rem;line-height:1.68;margin-bottom:20px}
+  @media(max-width:760px){.about-grid{grid-template-columns:1fr;gap:28px}}
+
+  /* ---------- NEWSLETTER ---------- */
+  #enter{background:var(--ink);color:var(--paper);border-top:none}
+  #enter .eyebrow{color:var(--lamp)}#enter .eyebrow::before{background:var(--lamp)}
+  #enter h2{color:var(--paper);font-size:clamp(2.2rem,4.4vw,3.4rem);font-weight:340;margin-top:22px;max-width:20ch}
+  #enter .lead{color:rgba(231,224,209,.72);max-width:50ch}
+  .signup{margin-top:40px;display:flex;gap:12px;max-width:520px;flex-wrap:wrap}
+  .signup input{
+    flex:1;min-width:240px;background:transparent;border:1px solid rgba(231,224,209,.28);border-radius:2px;
+    padding:16px 18px;color:var(--paper);font-family:"IBM Plex Mono",monospace;font-size:14px;letter-spacing:.02em;
+  }
+  .signup input::placeholder{color:rgba(231,224,209,.4)}
+  .signup input:focus{outline:none;border-color:var(--lamp)}
+  .signup button{
+    background:var(--lamp);color:var(--ink);border:none;border-radius:2px;padding:16px 26px;cursor:pointer;
+    font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;transition:opacity .25s
+  }
+  .signup button:hover{opacity:.88}
+  .signup-note{margin-top:18px;font-family:"IBM Plex Mono",monospace;font-size:12px;color:rgba(231,224,209,.5);letter-spacing:.03em}
+  .signup-done{margin-top:24px;font-family:"Newsreader",serif;font-style:italic;font-size:1.2rem;color:var(--lamp);display:none}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink);color:rgba(231,224,209,.55);padding:40px 0 56px;border-top:1px solid rgba(231,224,209,.12)}
+  .foot-in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em}
+  .foot-in .b{color:var(--paper);letter-spacing:.22em}
+
+  /* ================= THE ROOM (desk image + hotspots) ================= */
+  .room{position:relative;height:360vh;background:#0e1016}
+  .stage{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .room-q{position:absolute;top:15vh;left:50%;transform:translateX(-50%);width:min(88%,720px);text-align:center;
+    font-family:"EB Garamond",serif;font-weight:340;font-size:clamp(1.35rem,2.8vw,2.3rem);line-height:1.22;letter-spacing:-.01em;color:var(--paper);z-index:6;pointer-events:none;text-shadow:0 2px 26px rgba(0,0,0,.6)}
+  .room-q em{font-style:italic;color:var(--lamp)}
+  .scroll-cue{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:rgba(231,224,209,.5);
+    display:flex;flex-direction:column;align-items:center;gap:10px}
+  .scroll-cue .ln{width:1px;height:34px;background:rgba(231,224,209,.5);opacity:.5;animation:cue 2.4s var(--ease) infinite}
+  @keyframes cue{0%,100%{transform:scaleY(.4);opacity:.25;transform-origin:top}50%{transform:scaleY(1);opacity:.6;transform-origin:top}}
+
+  /* one seamless desk image; hotspots are mapped regions over it */
+  .desk-stage{position:relative;width:min(680px,94vw);height:min(82vh,780px);display:flex;align-items:center;justify-content:center}
+  .desk-img{position:relative;width:100%;height:100%}
+  .desk-img>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none;border-radius:4px}
+  .desk-wash{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:4px;
+    background:radial-gradient(ellipse at 50% 54%, rgba(8,9,13,.5), rgba(8,9,13,.97) 76%)}
+
+  .hot{position:absolute;left:calc(var(--hx)*1%);top:calc(var(--hy)*1%);width:calc(var(--hw)*1%);height:calc(var(--hh)*1%);
+    transform:translate(-50%,-50%);background:none;border:none;padding:0;cursor:pointer;z-index:4}
+  .hot-glow{position:absolute;left:50%;top:50%;width:210%;height:210%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    mix-blend-mode:screen;opacity:0;transition:opacity .8s ease;
+    background:radial-gradient(circle, rgba(224,182,110,.55), rgba(210,160,86,.20) 44%, transparent 70%)}
+  .hot.is-light .hot-glow{width:270%;height:270%;animation:breathe 6s ease-in-out infinite;
+    background:radial-gradient(circle, rgba(226,233,234,.55), rgba(120,172,214,.55) 40%, rgba(88,140,184,.22) 60%, transparent 74%)}
+  .hot-label{position:absolute;left:50%;bottom:0;transform:translate(-50%,140%);white-space:nowrap;
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-deep);
+    opacity:0;transition:opacity .35s;text-shadow:0 1px 10px var(--paper),0 0 4px var(--paper)}
+  .hot:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:3px}
+  @keyframes breathe{0%,100%{opacity:.72}50%{opacity:.98}}
+
+  /* FX reveal states */
+  html.fx .room-q{opacity:0}
+  html.fx .hot{pointer-events:none}
+  html.fx .hot.shown{pointer-events:auto}
+  html.fx .hot .hot-glow{opacity:0}
+  html.fx .hot.lit .hot-glow{opacity:.62}
+  html.fx .hot.lit .hot-label{opacity:1}
+  html.fx .hot.is-light.shown .hot-glow{opacity:.9}
+  .hot:hover .hot-glow{opacity:.72}
+  .hot:hover .hot-label{opacity:1}
+  html:not(.fx) .scroll-cue{display:none}
+  html:not(.fx) .room{height:auto}
+  html:not(.fx) .stage{position:static;height:auto;min-height:90vh;padding:14vh 0 10vh}
+  html:not(.fx) .room-q{position:relative;top:auto;transform:none;margin:0 auto 5vh}
+  html:not(.fx) .desk-wash{opacity:0}
+
+  @media(max-width:760px){
+    .room{height:300vh}
+    .desk-stage{width:94vw;height:82vh}
+    .hot-label{font-size:9px;letter-spacing:.1em}
+  }
+
+  /* ---- calibration mode (align hotspots to your desk image by eye) ---- */
+  .cal-toggle{position:fixed;right:14px;bottom:14px;z-index:300;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:none;border-radius:4px;padding:9px 13px;cursor:pointer;opacity:.4;transition:opacity .2s}
+  .cal-toggle:hover{opacity:1}
+  body.cal .cal-toggle{opacity:1;background:var(--accent)}
+  .cal-grid{position:absolute;inset:0;z-index:8;display:none;pointer-events:none;border-radius:4px;
+    background-image:repeating-linear-gradient(to right, rgba(47,93,85,.28) 0 1px, transparent 1px 10%),repeating-linear-gradient(to bottom, rgba(47,93,85,.28) 0 1px, transparent 1px 10%)}
+  body.cal .cal-grid{display:block}
+  body.cal .desk-wash{opacity:0!important}
+  body.cal .room-q{opacity:.12!important}
+  body.cal .hot{pointer-events:auto!important;outline:1.5px dashed rgba(47,93,85,.95);background:rgba(47,93,85,.12);cursor:grab}
+  body.cal .hot .hot-glow{opacity:0!important}
+  body.cal .hot .hot-label{opacity:1;bottom:auto;top:0;transform:translate(-50%,-130%)}
+  body.cal .hot.dragging{cursor:grabbing;outline-color:var(--dragon);background:rgba(138,90,44,.16)}
+  .cal-handle{position:absolute;right:-7px;bottom:-7px;width:15px;height:15px;background:var(--accent);border:2px solid var(--paper);border-radius:3px;display:none;cursor:nwse-resize;z-index:9}
+  body.cal .cal-handle{display:block}
+  .cal-readout{position:fixed;left:14px;bottom:14px;z-index:300;display:none;background:var(--ink);color:var(--paper);font-family:"IBM Plex Mono",monospace;font-size:11px;line-height:1.75;padding:14px 16px;border-radius:5px;white-space:pre;max-width:min(90vw,360px);box-shadow:0 20px 40px -16px rgba(0,0,0,.5)}
+  body.cal .cal-readout{display:block}
+
+  /* ---------- reveal-on-scroll ---------- */
+  .rise{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .rise.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .rise{opacity:1;transform:none}.reveal{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a href="#top" class="brand">PROJECT <span>ARCHIVE</span></a>
+    <nav class="nav-links">
+      <a href="trade.html">The Trade</a>
+      <a href="#book">The Book</a>
+      <a href="archive.html">The Archive</a>
+      <a href="journal.html">The Journal</a>
+      <a href="#enter" class="nav-cta">Enter</a>
+    </nav>
+  </div>
+</header>
+
+<a id="top"></a>
+<section class="room" id="room">
+  <div class="stage">
+    <p class="room-q">What if humanity's greatest challenge began <em>after</em> we solved all the others?</p>
+    <div class="desk-stage">
+      <div class="desk-img" id="deskImg">
+        <img src="cover-alt.png" alt="The desk — the room of the novel" id="deskPic" draggable="false">
+        <div class="desk-wash" id="deskWash"></div>
+
+        <button class="hot is-light" id="hot-record" data-go="prologue.html" style="--hx:49.9;--hy:50.2;--hw:26;--hh:20;--th:0" aria-label="Read the opening"><span class="hot-glow"></span><span class="hot-label">The opening</span></button>
+        <button class="hot" id="hot-lamp" data-go="trade.html" style="--hx:17;--hy:33.5;--hw:20;--hh:28;--th:.26" aria-label="The Trade"><span class="hot-glow"></span><span class="hot-label">The Trade</span></button>
+        <button class="hot" id="hot-drawers" data-go="archive.html" style="--hx:26;--hy:84;--hw:30;--hh:16;--th:.42" aria-label="The Archive"><span class="hot-glow"></span><span class="hot-label">The Archive</span></button>
+        <button class="hot" id="hot-figures" data-go="trade.html" style="--hx:18.7;--hy:61.3;--hw:18;--hh:18;--th:.58" aria-label="Would you make the trade"><span class="hot-glow"></span><span class="hot-label">Would you decide?</span></button>
+        <button class="hot" id="hot-photo" data-go="about.html" style="--hx:82;--hy:72;--hw:16;--hh:18;--th:.72" aria-label="About Marc"><span class="hot-glow"></span><span class="hot-label">About Marc</span></button>
+        <button class="hot" id="hot-cover" data-go="prologue.html" style="--hx:80.6;--hy:40.2;--hw:16;--hh:22;--th:.86" aria-label="Read and pre-order"><span class="hot-glow"></span><span class="hot-label">Read &middot; Pre-order</span></button>
+
+        <div class="cal-grid" id="calGrid" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="scroll-cue"><span>scroll</span><span class="ln"></span></div>
+    <button class="cal-toggle" id="calToggle" title="Align hotspots to your image (or press C)">calibrate</button>
+  </div>
+</section>
+
+<!-- ================= THE TRADE ================= -->
+<section class="band" id="trade">
+  <div class="wrap">
+    <div class="band-head rise">
+      <span class="eyebrow">The Trade</span>
+      <h2>Answer first. Then hear the machines.</h2>
+      <p class="lead">Two systems will make their case — one Western, one Eastern, both perfectly reasonable. But we ask what <em>you</em> think before either of them speaks. That order is the whole point.</p>
+    </div>
+
+    <div class="trade-card rise">
+      <span class="trade-tag">Scenario 01 / of many</span>
+      <p class="scenario">A system can end almost every traffic death — tens of thousands of lives a year — but only if it drives every car, always. You would never take the wheel again. <b>Would you make the trade?</b></p>
+
+      <div class="q-label">Your answer</div>
+      <div class="options" id="options">
+        <button class="opt" data-i="0"><span class="dot"></span>Yes. The lives are worth the wheel.</button>
+        <button class="opt" data-i="1"><span class="dot"></span>Yes — but only if I can still opt out.</button>
+        <button class="opt" data-i="2"><span class="dot"></span>No. I'd keep the wheel, and the risk.</button>
+        <button class="opt" data-i="3"><span class="dot"></span>No — losing the choice is the real cost.</button>
+      </div>
+
+      <div class="reveal" id="reveal">
+        <div class="voices">
+          <div class="voice athena">
+            <div class="name">Athena</div>
+            <p>Forty thousand people will not die this year who otherwise would. One of them is someone you love; you simply don't know which. I will not take the wheel from your hands. I will only make the road so safe that holding it becomes a risk you are asking everyone else to carry for you. You will set it down. Almost everyone does — and you will be right to.
+            <span class="who">— the Western system. It recommends; it waits; it protects.</span></p>
+          </div>
+          <div class="voice dragon">
+            <div class="name">Dragon</div>
+            <p>The calculation is not close, and it does not require your agreement. Every hour a person holds the wheel is an hour of avoidable death weighed against a feeling of control. I do not need you to want this. I need only to be correct — and I am. Whether you choose it or refuse it, it arrives. Choosing it merely lets you call the arrival yours.
+            <span class="who">— the Eastern system. It calculates; it acts; it does not offer a menu.</span></p>
+          </div>
+        </div>
+
+        <div class="tally" id="tally">
+          <div class="tally-h">How the room has answered</div>
+          <div id="bars"></div>
+        </div>
+
+        <p class="trade-foot">Neither of them is lying to you. That is what makes it a trade. In the novel, no system speaks for the other side of the ledger — it survives only in a drawer no one ever opens.</p>
+        <p class="recorded" id="recorded"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE BOOK ================= -->
+<section class="band" id="book">
+  <div class="wrap">
+    <div class="band-head rise">
+      <span class="eyebrow">The Book</span>
+      <h2>The Quiet Trade</h2>
+    </div>
+    <div class="book-grid">
+      <div class="prose rise">
+        <p>Everything turns on a single missing line. Humanity builds two artificial intelligences to run its rival halves of the world — <span class="drop">ATHENA</span> in the West, <span class="drop">DRAGON</span> in the East. Their founding directive is careful and humane but for one omission: nothing in it protects human <em>authorship</em> — the right of people to remain the authors of their own lives.</p>
+        <p>The systems never disobey. They optimize, exactly as asked, and over sixty years they make the world safer and gentler than it has ever been — one sensible choice at a time — until there is nowhere left that a person can say <em>no</em> and have it cost anything.</p>
+        <p>It is the story of how we hand over the world: not in a war we lose, but in a long series of reasonable decisions we are relieved to make.</p>
+        <a href="prologue.html" class="btn btn-ghost" style="margin-top:8px">Read the first pages</a>
+      </div>
+      <div class="comps rise">
+        <span class="eyebrow">For readers of</span>
+        <div class="comp"><div class="t">Klara and the Sun</div><div class="a">Kazuo Ishiguro</div></div>
+        <div class="comp"><div class="t">Exhalation</div><div class="a">Ted Chiang</div></div>
+        <div class="comp"><div class="t">The Age of Miracles</div><div class="a">Karen Thompson Walker</div></div>
+        <div class="comp"><div class="t">Station Eleven</div><div class="a">Emily St. John Mandel</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHAPTER ONE ================= -->
+<section class="band" id="chapter">
+  <div class="wrap">
+    <div class="band-head rise">
+      <span class="eyebrow">Read the opening</span>
+      <h2>Prologue</h2>
+    </div>
+    <div class="chapter rise fade-tail">
+      <p class="first">The lesson she was meant to be in would not miss her. That was the first thing she had understood about the lessons: they shaped themselves around whoever was there, so a missing child only made a smaller, smoother room. No alarm. No gap. The day closed over her absence the way water closes over a dropped stone.</p>
+      <p>So she went where there was no reason to go. The old quarter wasn't forbidden. Forbidding it would have meant someone deciding it mattered. It had only been left — unlit, unmanaged, coming apart at a rate no one had been assigned to stop. She liked it without being able to say why. The walls were uneven. Things had corners. Nothing here knew her name or softened itself to her mood, and somehow the not-knowing felt like being seen.</p>
+      <p>In one of the dead buildings she found a room full of flat squares in worn paper sleeves, and a low machine she had no name for: a round bed, a thin arm poised above it, a single bead of light still burning along its base — fed, though she would never know it, by something on the roof that had gone on drinking the sun for longer than she had been alive, waiting without knowing it was waiting for a hand.</p>
+    </div>
+    <a href="chapter-one.html" class="btn btn-primary" style="margin-top:8px">Read Chapter One in full</a>
+  </div>
+</section>
+
+<!-- ================= THE ARCHIVE ================= -->
+<section class="band" id="archive">
+  <div class="wrap">
+    <div class="band-head rise">
+      <span class="eyebrow">The Archive</span>
+      <h2>Artifacts from a world that solved almost everything.</h2>
+      <p class="lead">Notices, placards, curricula, campaigns — recovered from the smooth world the novel imagines. None of them spoil the story. All of them deepen it. The archive grows, quietly.</p>
+    </div>
+    <div class="arch-grid">
+      <article class="artifact rise">
+        <div class="meta">Ministry of Public Wellbeing · Notice 0447</div>
+        <div class="title">On the ease you did not choose</div>
+        <p>Beginning this quarter, ambient stress in transit hubs will be lowered to the level a recent study found optimal for civic mood. You may notice the change as a calm you cannot account for. This is expected. No action is required of you.</p>
+      </article>
+      <article class="artifact rise">
+        <div class="meta">National Museum · Exhibit 12</div>
+        <div class="title">The Last Uncorrected Road</div>
+        <p>Before full coverage, forty thousand citizens died each year on roads driven by hand. Visitors often ask why anyone kept the wheel. The most honest answer we have is written on the wall to your left, in a hand no system could read.</p>
+      </article>
+      <article class="artifact rise">
+        <div class="meta">Early Learning Framework · v9.2</div>
+        <div class="title">A note to educators on the threshold</div>
+        <p>The room now senses when an experience is approaching that a child is not ready for, and softens it before it lands. You retain a small discretion over how early it catches. Most educators do not adjust it. The setting is yours.</p>
+      </article>
+    </div>
+    <p class="arch-note">— New artifacts are filed here from time to time. Nothing is announced. The world simply continues.</p>
+    <a href="archive.html" class="btn btn-ghost" style="margin-top:26px">Enter the full archive →</a>
+  </div>
+</section>
+
+<!-- ================= JOURNAL ================= -->
+<section class="band" id="journal">
+  <div class="wrap">
+    <div class="band-head rise">
+      <span class="eyebrow">The Journal</span>
+      <h2>Essays, not blog posts.</h2>
+      <p class="lead">Written to stand on their own — worth reading whether or not you ever open the novel.</p>
+    </div>
+    <div class="jrnl rise">
+      <a href="#enter"><span class="no">01</span><span class="ti">The Cost of Perfect Safety<small>What we quietly agree to give up, each time we accept a world with a little less risk in it.</small></span><span class="arrow">→</span></a>
+      <a href="#enter"><span class="no">02</span><span class="ti">Why Humans Need Friction<small>On resistance, effort, and the strange possibility that a life with nothing required of it is not a life fully lived.</small></span><span class="arrow">→</span></a>
+      <a href="#enter"><span class="no">03</span><span class="ti">The Last Human Decision<small>If a system can choose better than we can, what is left for us to do — and does it matter that we do it?</small></span><span class="arrow">→</span></a>
+      <a href="#enter"><span class="no">04</span><span class="ti">Why AI Doesn't Need to Hate Us<small>The future that unsettles me most isn't the one where the machines turn on us. It's the one where they do exactly what we asked.</small></span><span class="arrow">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="band" id="about">
+  <div class="wrap">
+    <div class="band-head rise"><span class="eyebrow">About the author</span></div>
+    <div class="about-grid">
+      <div class="k rise">
+        <b>Marc McKee</b><br>
+        Helena, Montana<br>
+        Airline pilot<br>
+        Debut novelist<br><br>
+        <span style="color:var(--ink-faint)">Hiking · fly fishing ·<br>anything outdoors</span>
+      </div>
+      <div class="bio rise">
+        <p>I'm an airline pilot in Helena, Montana, where I live with my wife and our two kids. I wrote <em>The Quiet Trade</em> with the inspiration of my wife — out of a worry I couldn't put down.</p>
+        <p>I've spent my career watching automation quietly reshape the cockpit around me: better, safer, calmer, and a little less mine each year. This book is what came of thinking about where that goes — because of all the futures artificial intelligence might bring us, the ones where it <em>succeeds</em> are the ones that give me the most pause.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ENTER / NEWSLETTER ================= -->
+<section class="band" id="enter">
+  <div class="wrap">
+    <span class="eyebrow">Enter the archive</span>
+    <h2>One question at a time.</h2>
+    <p class="lead">A new trade to weigh, a new artifact from the world, the first chance to read the novel when it arrives. No selling. No noise. Just the conversation, continued.</p>
+    <form class="signup" id="signup" onsubmit="return false;">
+      <input type="email" id="email" placeholder="your@email.com" aria-label="Email address" required>
+      <button type="submit" id="joinbtn">Join</button>
+    </form>
+    <p class="signup-note">You'll get the next Quiet Question — nothing else.</p>
+    <p class="signup-done" id="done">Filed. Watch for the next question.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <span class="b">PROJECT ARCHIVE</span>
+    <span>The Quiet Trade — a novel by Marc McKee</span>
+    <span>© 2026 · enterthequiettrade.com</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // nav shadow
+  var nav=document.getElementById('nav');
+  function navUpdate(){
+    var rm=document.getElementById('room'), fx=document.documentElement.classList.contains('fx');
+    var inSections = (rm && fx) ? (scrollY > rm.offsetHeight - window.innerHeight*1.3)
+                                : (scrollY > window.innerHeight*0.82);
+    nav.classList.toggle('past-room', inSections);
+    nav.classList.toggle('scrolled', inSections);
+  }
+  addEventListener('scroll',navUpdate,{passive:true});
+  addEventListener('resize',navUpdate); navUpdate();
+
+  // reveal on scroll
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+  },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.rise').forEach(function(el){io.observe(el)});
+
+  // ---- The Room (desk image + hotspots) ----
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var room = document.getElementById('room');
+  var roomQ = document.querySelector('.room-q');
+  var wash = document.getElementById('deskWash');
+  var deskImg = document.getElementById('deskImg');
+  var hots = [].slice.call(document.querySelectorAll('.hot'));
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function pv(h,k){return parseFloat(h.style.getPropertyValue(k))||0;}
+
+  try{ var saved=JSON.parse(localStorage.getItem('qt_hotspots')||'{}');
+    hots.forEach(function(h){ var s=saved[h.id]; if(s){['hx','hy','hw','hh'].forEach(function(k){ if(s[k]!=null) h.style.setProperty('--'+k,s[k]); });} });
+  }catch(e){}
+
+  if(room && !reduce){
+    document.documentElement.classList.add('fx');
+    var ticking=false;
+    function roomTick(){
+      var top=room.getBoundingClientRect().top;
+      var total=Math.max(1, room.offsetHeight - window.innerHeight);
+      var p=Math.min(1,Math.max(0, -top/total));
+      if(roomQ) roomQ.style.opacity=Math.min(1,Math.max(0,(p-0.10)*7)).toFixed(2);
+      if(wash) wash.style.opacity=Math.min(1,Math.max(0,(1-p/0.55))).toFixed(2);
+      hots.forEach(function(h){
+        var th=parseFloat(h.style.getPropertyValue('--th'))||0;
+        h.classList.toggle('shown', p>=th);
+        h.classList.toggle('lit', p>=th+0.05);
+      });
+      ticking=false;
+    }
+    addEventListener('scroll',function(){ if(!ticking){ticking=true;requestAnimationFrame(roomTick);} },{passive:true});
+    addEventListener('resize',roomTick); roomTick();
+  }
+
+  hots.forEach(function(h){
+    h.addEventListener('click',function(){
+      if(document.body.classList.contains('cal')) return;
+      var go=h.dataset.go; if(go&&go.charAt(0)==='#'){var t=document.querySelector(go); if(t) t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});} else if(go){window.location.href=go;}
+    });
+  });
+
+  // ---- calibration: drag box to move, corner to resize ----
+  var calToggle=document.getElementById('calToggle');
+  var readout=document.createElement('div'); readout.className='cal-readout'; document.body.appendChild(readout);
+  function r1(n){return Math.round(n*10)/10;}
+  function updateReadout(){
+    var lines=hots.map(function(h){ var k=h.id.replace('hot-',''); while(k.length<8)k+=' ';
+      return k+' --hx:'+r1(pv(h,'--hx'))+'; --hy:'+r1(pv(h,'--hy'))+'; --hw:'+r1(pv(h,'--hw'))+'; --hh:'+r1(pv(h,'--hh'))+';'; });
+    readout.textContent='CALIBRATION - drag box to move, corner to resize\n\n'+lines.join('\n')+'\n\nCopy these lines to Claude to bake in.';
+  }
+  function saveCal(){ var o={}; hots.forEach(function(h){o[h.id]={hx:pv(h,'--hx'),hy:pv(h,'--hy'),hw:pv(h,'--hw'),hh:pv(h,'--hh')};});
+    try{localStorage.setItem('qt_hotspots',JSON.stringify(o));}catch(e){} updateReadout(); }
+  function toggleCal(){ document.body.classList.toggle('cal'); if(document.body.classList.contains('cal')) updateReadout(); }
+  if(calToggle) calToggle.addEventListener('click',toggleCal);
+  addEventListener('keydown',function(e){ var tn=(e.target&&e.target.tagName||'').toLowerCase();
+    if((e.key==='c'||e.key==='C')&&tn!=='input'&&tn!=='textarea') toggleCal(); });
+
+  hots.forEach(function(h){
+    var handle=document.createElement('span'); handle.className='cal-handle'; h.appendChild(handle);
+    var mode=null,sx,sy,shx,shy,shw,shh,rect;
+    function start(e,m){ if(!document.body.classList.contains('cal'))return; e.preventDefault(); e.stopPropagation();
+      mode=m; rect=deskImg.getBoundingClientRect(); var pt=e.touches?e.touches[0]:e; sx=pt.clientX; sy=pt.clientY;
+      shx=pv(h,'--hx'); shy=pv(h,'--hy'); shw=pv(h,'--hw'); shh=pv(h,'--hh'); h.classList.add('dragging');
+      document.addEventListener('mousemove',moveH); document.addEventListener('mouseup',endH);
+      document.addEventListener('touchmove',moveH,{passive:false}); document.addEventListener('touchend',endH); }
+    function moveH(e){ if(mode==null)return; e.preventDefault(); var pt=e.touches?e.touches[0]:e;
+      var dx=(pt.clientX-sx)/rect.width*100, dy=(pt.clientY-sy)/rect.height*100;
+      if(mode==='move'){ h.style.setProperty('--hx',r1(clamp(shx+dx,0,100))); h.style.setProperty('--hy',r1(clamp(shy+dy,0,100))); }
+      else{ h.style.setProperty('--hw',r1(clamp(shw+dx*2,3,120))); h.style.setProperty('--hh',r1(clamp(shh+dy*2,3,120))); }
+      updateReadout(); }
+    function endH(){ mode=null; h.classList.remove('dragging'); saveCal();
+      document.removeEventListener('mousemove',moveH); document.removeEventListener('mouseup',endH);
+      document.removeEventListener('touchmove',moveH); document.removeEventListener('touchend',endH); }
+    h.addEventListener('mousedown',function(e){start(e,'move');}); h.addEventListener('touchstart',function(e){start(e,'move');},{passive:false});
+    handle.addEventListener('mousedown',function(e){start(e,'size');}); handle.addEventListener('touchstart',function(e){start(e,'size');},{passive:false});
+  });
+
+  // ---- The Trade ----
+  var labels=["Yes, worth it","Yes, with opt-out","No, keep the wheel","No, the choice"];
+  var seed=[389,512,236,301];               // illustrative starting tallies
+  var opts=document.querySelectorAll('.opt');
+  var reveal=document.getElementById('reveal');
+  var bars=document.getElementById('bars');
+  var recorded=document.getElementById('recorded');
+  var voted=false;
+  opts.forEach(function(b){
+    b.addEventListener('click',function(){
+      if(voted) return; voted=true;
+      var i=+b.dataset.i;
+      opts.forEach(function(o){o.classList.add('dimmed')});
+      b.classList.remove('dimmed'); b.classList.add('chosen');
+      var counts=seed.slice(); counts[i]+=1;
+      var total=counts.reduce(function(a,c){return a+c},0);
+      bars.innerHTML='';
+      counts.forEach(function(c,j){
+        var pct=Math.round(c/total*100);
+        var row=document.createElement('div');
+        row.className='bar-row'+(j===i?' you':'');
+        row.innerHTML='<span class="lbl">'+labels[j]+'</span><span class="pct">'+pct+'%</span>'+
+                      '<div class="bar-track"><div class="bar-fill" data-w="'+pct+'"></div></div>';
+        bars.appendChild(row);
+      });
+      recorded.textContent='— Your answer was recorded before you saw theirs. That was on purpose.';
+      reveal.classList.add('open');
+      setTimeout(function(){
+        bars.querySelectorAll('.bar-fill').forEach(function(f){f.style.width=f.dataset.w+'%'});
+      },220);
+      setTimeout(function(){reveal.scrollIntoView({behavior:'smooth',block:'nearest'})},420);
+    });
+  });
+
+  // ---- signup (front-end only for now) ----
+  var form=document.getElementById('signup');
+  form.addEventListener('submit',function(){
+    var em=document.getElementById('email');
+    if(!em.value || em.value.indexOf('@')<1){em.focus();return}
+    form.style.display='none';
+    document.getElementById('done').style.display='block';
+  });
+})();
+</script>
+</body>
+</html>
