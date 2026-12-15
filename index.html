@@ -145,6 +145,7 @@
   .opt.dimmed{opacity:.45}
 
   .reveal{max-height:0;opacity:0;overflow:hidden;transition:max-height .8s var(--ease),opacity .7s ease}
+  .chapter-cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
   .reveal.open{max-height:1600px;opacity:1}
   .voices{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
   .voice{border:1px solid var(--line);border-radius:3px;padding:26px 26px 28px;background:var(--paper)}
@@ -256,10 +257,12 @@
   @keyframes cue{0%,100%{transform:scaleY(.4);opacity:.25;transform-origin:top}50%{transform:scaleY(1);opacity:.6;transform-origin:top}}
 
   /* one seamless desk image; hotspots are mapped regions over it */
-  .desk-stage{position:absolute;inset:0;width:100%;height:100%}
-  .desk-img{position:relative;width:100%;height:100%}
-  .desk-img>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none;user-select:none;border-radius:4px}
-  .desk-wash{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:4px;
+  .desk-stage{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+  .desk-img{position:relative;width:100%;height:auto;aspect-ratio:1672/941;max-height:100%;max-width:calc(100vh * 1672 / 941)}
+  
+  .desk-img>picture{display:contents}
+  .desk-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;-webkit-user-drag:none;user-select:none;border-radius:0;image-rendering:auto}
+  .desk-wash{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:0;
     background:radial-gradient(ellipse at 50% 54%, rgba(8,9,13,.5), rgba(8,9,13,.97) 76%)}
 
   .hot{position:absolute;left:calc(var(--hx)*1%);top:calc(var(--hy)*1%);width:calc(var(--hw)*1%);height:calc(var(--hh)*1%);
@@ -347,6 +350,19 @@
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     .rise{opacity:1;transform:none}.reveal{transition:none}
   }
+  /* ---------- phone opening: arrive complete, then reward the scroll ---------- */
+  @media(max-width:760px){
+    .stage{flex-direction:column;align-items:stretch;justify-content:center;padding:0 0 2vh}
+    .hero-head{order:1;position:relative;left:auto;top:auto;width:100%;max-width:100%;padding:0 7%;margin:0 0 16px}
+    .hero-title{font-size:clamp(2rem,8.6vw,3rem);line-height:1.04}
+    .scroll-cue{position:relative;left:auto;bottom:auto;transform:none;align-items:flex-start;margin-top:14px}
+    .desk-stage{order:2;position:relative;inset:auto;width:100%;height:auto}
+    .desk-img{width:100%;max-width:none;max-height:none}
+    .hero-sections{order:3;position:relative;left:auto;right:auto;bottom:auto;margin-top:22px;padding:0 6%}
+    html.fx header.nav:not(.past-room){background:#0e1016}
+    .stage::before{height:8%}
+    .stage::after{height:12%}
+  }
 </style>
 </head>
 <body>
@@ -370,7 +386,9 @@
   <div class="stage">
     <div class="desk-stage">
       <div class="desk-img" id="deskImg">
-        <img src="desk.jpg" alt="An engineer's desk at night — the room of the novel" id="deskPic" draggable="false">
+        <picture>
+          <source type="image/webp" srcset="desk.webp 1x, desk@2x.webp 2x">
+          <img src="desk.jpg" srcset="desk.jpg 1x, desk@2x.jpg 2x" alt="An engineer's desk at night — the room of the novel" id="deskPic" draggable="false" fetchpriority="high" decoding="async"></picture>
         <div class="desk-wash" id="deskWash"></div>
         <button class="hot is-light" id="hot-record" data-go="prologue.html" style="--hx:60;--hy:56;--hw:14;--hh:16;--th:0" aria-label="The opening"><span class="hot-glow"></span><span class="hot-label">The opening</span></button>
         <button class="hot " id="hot-photo" data-go="about.html" style="--hx:37;--hy:38;--hw:12;--hh:16;--th:.18" aria-label="The Author"><span class="hot-glow"></span><span class="hot-label">The Author</span></button>
@@ -444,6 +462,10 @@
 
         <p class="trade-foot">Neither of them is lying to you. That is what makes it a trade. In the novel, no system speaks for the other side of the ledger — it survives only in a drawer no one ever opens.</p>
         <p class="recorded" id="recorded"></p>
+        <div class="chapter-cta" id="tradeCont" style="display:none">
+          <a href="trade.html" class="btn btn-primary">Weigh the remaining five &rarr;</a>
+          <span class="signup-note" style="margin:0">Your answer carries over.</span>
+        </div>
       </div>
     </div>
   </div>
@@ -467,8 +489,7 @@
         <span class="eyebrow">For readers of</span>
         <div class="comp"><div class="t">Klara and the Sun</div><div class="a">Kazuo Ishiguro</div></div>
         <div class="comp"><div class="t">Exhalation</div><div class="a">Ted Chiang</div></div>
-        <div class="comp"><div class="t">The Age of Miracles</div><div class="a">Karen Thompson Walker</div></div>
-        <div class="comp"><div class="t">Station Eleven</div><div class="a">Emily St. John Mandel</div></div>
+        <div class="comp"><div class="t">Sea of Tranquility</div><div class="a">Emily St. John Mandel</div></div>
       </div>
     </div>
   </div>
@@ -482,11 +503,14 @@
       <h2>Prologue</h2>
     </div>
     <div class="chapter rise fade-tail">
-      <p class="first">The lesson she was meant to be in would not miss her. That was the first thing she had understood about the lessons: they shaped themselves around whoever was there, so a missing child only made a smaller, smoother room. No alarm. No gap. The day closed over her absence the way water closes over a dropped stone.</p>
-      <p>So she went where there was no reason to go. The old quarter wasn't forbidden. Forbidding it would have meant someone deciding it mattered. It had only been left — unlit, unmanaged, coming apart at a rate no one had been assigned to stop. She liked it without being able to say why. The walls were uneven. Things had corners. Nothing here knew her name or softened itself to her mood, and somehow the not-knowing felt like being seen.</p>
-      <p>In one of the dead buildings she found a room full of flat squares in worn paper sleeves, and a low machine she had no name for: a round bed, a thin arm poised above it, a single bead of light still burning along its base — fed, though she would never know it, by something on the roof that had gone on drinking the sun for longer than she had been alive, waiting without knowing it was waiting for a hand.</p>
+      <p class="first">The lesson she was meant to be in would not miss her. That was the first thing she had understood about the lessons: they shaped themselves around whoever was there, so a missing child only made a smaller, smoother room. No alarm. No gap. The day closed over her absence the way water takes a dropped stone.</p>
+      <p>So she went where there was no reason to go.</p>
+      <p>The old quarter wasn’t forbidden. Forbidding it would have meant someone deciding it mattered. It had only been left: unlit, unmanaged, coming apart at a rate no one had been assigned to stop. She liked it without being able to say why. The walls were uneven. Things had corners. Nothing here knew her name or softened itself to her mood, and somehow the not-knowing felt like being seen.</p>
     </div>
-    <a href="chapter-one.html" class="btn btn-primary" style="margin-top:8px">Read Chapter One in full</a>
+    <div class="chapter-cta">
+      <a href="prologue.html" class="btn btn-primary">Finish the Prologue</a>
+      <a href="chapter-one.html" class="btn btn-ghost">Skip ahead to Chapter One</a>
+    </div>
   </div>
 </section>
 
@@ -562,13 +586,14 @@
   <div class="wrap">
     <span class="eyebrow">Enter the archive</span>
     <h2>One question at a time.</h2>
-    <p class="lead">A new trade to weigh, a new artifact from the world, the first chance to read the novel when it arrives. No selling. No noise. Just the conversation, continued.</p>
-    <form class="signup" id="signup" onsubmit="return false;">
-      <input type="email" id="email" placeholder="your@email.com" aria-label="Email address" required>
+    <p class="lead">A new trade to weigh, a new artifact from the world, and the first word whenever there is something new &mdash; a chapter, the novel, whatever comes after it. Never often, and never noise.</p>
+    <form class="signup" id="signup" action="https://app.kit.com/forms/10057798/subscriptions" method="post" target="kitsink" data-sv-form="10057798" novalidate>
+      <input type="email" id="email" name="email_address" placeholder="your@email.com" aria-label="Email address" required>
       <button type="submit" id="joinbtn">Join</button>
     </form>
-    <p class="signup-note">You'll get the next Quiet Question — nothing else.</p>
-    <p class="signup-done" id="done">Filed. Watch for the next question.</p>
+    <iframe name="kitsink" title="newsletter" style="position:absolute;width:0;height:0;border:0;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1"></iframe>
+    <p class="signup-note">The next Quiet Question, and word when there's something new from the desk. Never often. Confirm by email and Chapter Two comes with it.</p>
+    <p class="signup-done" id="done">One step left &mdash; open your email and click the confirmation link. It sometimes lands under Promotions. Then the next question is yours.</p>
   </div>
 </section>
 
@@ -620,15 +645,21 @@
     function roomTick(){
       var top=room.getBoundingClientRect().top;
       var total=Math.max(1, room.offsetHeight - window.innerHeight);
+      var NARROW=window.innerWidth<=760;
       var p=Math.min(1,Math.max(0, -top/total));
       if(roomQ) roomQ.style.opacity=Math.min(1,Math.max(0,(p-0.10)*7)).toFixed(2);
-      if(wash) wash.style.opacity=Math.min(1,Math.max(0,(1-p/0.55))).toFixed(2);
-      var _hh=document.querySelector('.hero-head'); if(_hh) _hh.style.opacity=Math.min(1,Math.max(0,(p-0.06)*6)).toFixed(2);
-      var _hs=document.querySelector('.hero-sections'); if(_hs) _hs.style.opacity=Math.min(1,Math.max(0,(p-0.30)*5)).toFixed(2);
+      if(wash) wash.style.opacity=(NARROW?Math.min(.45,Math.max(0,(1-p/0.55))):Math.min(1,Math.max(0,(1-p/0.55)))).toFixed(2);
+      var _hh=document.querySelector('.hero-head'); if(_hh) _hh.style.opacity=NARROW?'1':Math.min(1,Math.max(0,(p-0.06)*6)).toFixed(2);
+      var _hs=document.querySelector('.hero-sections'); if(_hs) _hs.style.opacity=NARROW?'1':Math.min(1,Math.max(0,(p-0.30)*5)).toFixed(2);
+      var _active=null;
       hots.forEach(function(h){
         var th=parseFloat(h.style.getPropertyValue('--th'))||0;
         h.classList.toggle('shown', p>=th);
-        h.classList.toggle('lit', p>=th+0.05);
+        if(p>=th+0.05) _active=h;
+      });
+      hots.forEach(function(h){
+        var th=parseFloat(h.style.getPropertyValue('--th'))||0;
+        h.classList.toggle('lit', NARROW ? (h===_active) : (p>=th+0.05));
       });
       ticking=false;
     }
@@ -645,6 +676,7 @@
 
   // ---- calibration: drag box to move, corner to resize ----
   var calToggle=document.getElementById('calToggle');
+  if(calToggle && location.search.indexOf('cal=1')<0) calToggle.style.display='none';
   var readout=document.createElement('div'); readout.className='cal-readout'; document.body.appendChild(readout);
   function r1(n){return Math.round(n*10)/10;}
   function updateReadout(){
@@ -705,6 +737,8 @@
         bars.appendChild(row);
       });
       recorded.textContent='— Your answer was recorded before you saw theirs. That was on purpose.';
+      try{localStorage.setItem('qt_trade_first', String([0,1,2,2][i]));}catch(e){}
+      var cont=document.getElementById('tradeCont'); if(cont) cont.style.display='flex';
       reveal.classList.add('open');
       setTimeout(function(){
         bars.querySelectorAll('.bar-fill').forEach(function(f){f.style.width=f.dataset.w+'%'});
@@ -713,13 +747,16 @@
     });
   });
 
-  // ---- signup (front-end only for now) ----
+
+  // ---- signup (native POST to Kit, delivered into a hidden frame) ----
   var form=document.getElementById('signup');
-  form.addEventListener('submit',function(){
+  form.addEventListener('submit',function(ev){
     var em=document.getElementById('email');
-    if(!em.value || em.value.indexOf('@')<1){em.focus();return}
-    form.style.display='none';
-    document.getElementById('done').style.display='block';
+    if(!em.value || em.value.indexOf('@')<1){ ev.preventDefault(); em.focus(); return; }
+    setTimeout(function(){
+      form.style.display='none';
+      document.getElementById('done').style.display='block';
+    },120);
   });
 })();
 </script>
