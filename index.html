@@ -352,13 +352,14 @@
   }
   /* ---------- phone opening: arrive complete, then reward the scroll ---------- */
   @media(max-width:760px){
-    .stage{flex-direction:column;align-items:stretch;justify-content:center;padding:0 0 2vh}
+    .stage{flex-direction:column;align-items:stretch;justify-content:center;
+      height:auto;min-height:100svh;overflow:visible;padding:76px 0 26px}
     .hero-head{order:1;position:relative;left:auto;top:auto;width:100%;max-width:100%;padding:0 7%;margin:0 0 16px}
     .hero-title{font-size:clamp(2rem,8.6vw,3rem);line-height:1.04}
     .scroll-cue{position:relative;left:auto;bottom:auto;transform:none;align-items:flex-start;margin-top:14px}
     .desk-stage{order:2;position:relative;inset:auto;width:100%;height:auto}
     .desk-img{width:100%;max-width:none;max-height:none}
-    .hero-sections{order:3;position:relative;left:auto;right:auto;bottom:auto;margin-top:22px;padding:0 6%}
+    .hero-sections{order:3;position:relative;left:auto;right:auto;bottom:auto;margin-top:16px;padding:0 6%}
     html.fx header.nav:not(.past-room){background:#0e1016}
     .stage::before{height:8%}
     .stage::after{height:12%}
