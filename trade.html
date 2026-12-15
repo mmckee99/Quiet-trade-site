@@ -70,7 +70,7 @@
 </style>
 </head>
 <body>
-<header class="readnav"><div class="readnav-in"><a href="index.html" class="brand">PROJECT <span>ARCHIVE</span></a><a href="index.html" class="back">&larr; the desk</a></div></header>
+<header class="readnav"><div class="readnav-in"><a href="index.html" class="brand">PROJECT <span>ARCHIVE</span></a><span class="readnav-links"><a href="index.html" class="back home">&larr; Home</a></span></div></header>
 
 <main class="game-wrap"><div id="game"></div></main>
 
@@ -162,16 +162,33 @@ function dots(active){
   return '<div class="g-dots">'+s+'</div>';
 }
 
+function carriedFirst(){
+  try{
+    var v=localStorage.getItem('qt_trade_first');
+    if(v===null||v==='') return null;
+    var n=+v;
+    return (n>=0 && n<DILEMMAS[0].options.length) ? n : null;
+  }catch(e){ return null; }
+}
+
 function renderIntro(){
+  var carried=carriedFirst();
   game.innerHTML=`<div class="g-center g-fade">
     <span class="eyebrow">The Trade</span>
     <h1>Would you make the trade?</h1>
     <p>Six times, you'll be offered something good — a real good, the kind any reasonable person would want. Each time, you answer first. Then two systems make their case, and you see the quiet price of what you chose.</p>
     <p>At the end, we'll show you your path. You may find it looks a great deal like everyone else's. That's the part worth sitting with.</p>
-    <button class="btn btn-primary" id="beginBtn">Begin &rarr;</button>
-    <div class="g-note">6 questions &middot; about 4 minutes &middot; there are no right answers</div>
+    <button class="btn btn-primary" id="beginBtn">${carried!=null?'Continue &rarr;':'Begin &rarr;'}</button>
+    <div class="g-note">${carried!=null
+      ? 'You already answered <b>The Wheel</b> &mdash; we&rsquo;ll pick up at trade 02.'
+      : '6 questions &middot; about 4 minutes &middot; there are no right answers'}</div>
   </div>`;
-  document.getElementById('beginBtn').onclick=function(){state.i=0;state.choices=[];renderDilemma();scrollTop();};
+  document.getElementById('beginBtn').onclick=function(){
+    state.choices=[];
+    var c=carriedFirst();
+    if(c!=null){ state.choices[0]=c; state.i=1; } else { state.i=0; }
+    renderDilemma(); scrollTop();
+  };
 }
 
 function renderDilemma(){
