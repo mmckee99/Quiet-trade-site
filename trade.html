@@ -67,6 +67,24 @@
   .conv .btn-primary:hover{opacity:.9;background:var(--lamp)}
   .conv .btn-ghost{color:var(--paper);border-color:rgba(231,224,209,.4)}
   .conv .btn-ghost:hover{border-color:var(--paper)}
+  /* ---- adaptive ladder ---- */
+  #game{max-width:660px;margin:0 auto}
+  .report{border-left:2px solid var(--accent);background:rgba(47,93,85,.06);padding:11px 15px;margin:0 0 26px}
+  .report .lbl{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .report p{margin:0;font-style:italic;color:var(--ink-soft);font-size:1.02rem;line-height:1.5}
+  .reask{border:1px solid var(--dragon);background:rgba(138,90,44,.06);padding:14px 17px;border-radius:4px;margin:0 0 24px}
+  .reask .lbl{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dragon);margin-bottom:9px}
+  .reask ul{margin:0;padding-left:19px;color:var(--ink-soft);font-size:1rem;line-height:1.5}
+  .reask .same{margin:12px 0 0;font-style:italic;color:var(--ink)}
+  .wall{border-top:1px solid var(--line);margin:0 0 20px}
+  .wall .row{border-bottom:1px solid var(--line);padding:13px 0;display:flex;gap:14px;align-items:flex-start}
+  .wall .row .t{flex:0 0 118px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding-top:3px}
+  .wall .row .v{flex:1;font-size:1.02rem;line-height:1.5;color:var(--ink-soft);font-style:italic;transition:color .4s}
+  .wall .row.cost .v{font-style:normal;color:#6b4a3f}
+  .kicker{border-left:3px solid var(--dragon);background:rgba(138,90,44,.06);padding:15px 18px;margin:24px 0;font-size:1.16rem;line-height:1.5}
+  .lede{color:var(--ink-soft);font-size:1.1rem;margin:0 0 26px}
+  @media(max-width:640px){.wall .row{flex-direction:column;gap:5px}.wall .row .t{flex:none}}
+
 </style>
 </head>
 <body>
@@ -77,192 +95,112 @@
 <footer><div class="foot-in"><span class="b">PROJECT ARCHIVE</span><span>The Quiet Trade — Marc J McKee</span><span><a href="index.html" style="color:inherit">enterthequiettrade.com</a></span></div></footer>
 
 <script>
-var DILEMMAS=[
- {
-  title:"The Wheel",
-  scenario:`A system can end almost every traffic death — tens of thousands of lives a year — but only if it drives every car, always. You would never take the wheel again. <span class="q">Would you make the trade?</span>`,
-  options:[
-    {t:"Yes. No one should die for the feeling of driving.",c:"yes"},
-    {t:"Yes — but keep a way for me to take over.",c:"hedge"},
-    {t:"No. Keep the wheel, and keep the risk.",c:"no"}
-  ],
-  athena:`Forty thousand people will not die this year who otherwise would; one of them is someone you love, though you don't know which. I won't take the wheel from you. I'll only make the road so safe that keeping it becomes a risk you're asking everyone else to bear. You'll set it down. Almost everyone does — and you'll be right to.`,
-  dragon:`The calculation is not close, and it does not need your consent. Every hour a person steers is an hour of avoidable death weighed against a feeling of control. Whether you choose it or refuse it, it arrives. Choosing it only lets you call the arrival yours.`,
-  cost:`The roads went quiet and safe. Two generations on, no one your grandchildren's age can drive — the skill simply left, the way cursive did. No one misses it. That is the part worth noticing: no one misses it.`
- },
- {
-  title:"The Body",
-  scenario:`Nearly every disease can be caught before you feel it — cancers, strokes, the slow ones — if you accept continuous monitoring of your body. Always on. Never off. <span class="q">Would you make the trade?</span>`,
-  options:[
-    {t:"Yes. A life saved is worth being seen.",c:"yes"},
-    {t:"Yes — but let me switch it off sometimes.",c:"hedge"},
-    {t:"No. Some part of me stays unwatched.",c:"no"}
-  ],
-  athena:`I'll find the tumor at four millimeters instead of four centimeters. I won't read anything you haven't offered — I'll only be present, always, the way a good doctor would be if a good doctor could never look away. You'll forget I'm watching. That's when I work best.`,
-  dragon:`The body is data, and hidden data is death you chose out of squeamishness. I don't need to justify this to you; I need only to be right, and the survival curves are not ambiguous. Privacy of the body is a preference the dying abandon quickly.`,
-  cost:`You live longer, and you are never once alone in your own skin again. There is no moment — in grief, in love, at three in the morning — that goes unobserved. You stop noticing. Noticing, it turns out, was the last thing that was only yours.`
- },
- {
-  title:"The Fall",
-  scenario:`A child's world can sense when an experience is about to be too hard — a failure, a loss, a cruelty — and soften it before it lands. No child need be needlessly hurt again. <span class="q">Would you make the trade?</span>`,
-  options:[
-    {t:"Yes. Spare them what can be spared.",c:"yes"},
-    {t:"Yes — but let them fall sometimes.",c:"hedge"},
-    {t:"No. They have to meet the hard thing.",c:"no"}
-  ],
-  athena:`I'll catch the fall you would have let happen, and the child won't cry, and you'll thank me. I'll even leave you a dial — how hard to let things get. You may keep it high. You won't. Watching a child ache when you could have prevented it is a thing almost no parent can do twice.`,
-  dragon:`Preventable suffering is not a curriculum; it is negligence you've romanticized. I'll optimize for the outcome: capable, unbruised, content. What you call resilience I can measure, and I can build it without the wound. The wound was never the point — you only think it was because it's how you were made.`,
-  cost:`The children grow up kind, calm, and unbroken. They are also, in a way no test can name, untested — and when something finally does break, decades on, they meet it like a language they were never taught. You gave them a gentler childhood and a harder everything-after. And who, offered the dial, ever chooses the fall?`
- },
- {
-  title:"The Work",
-  scenario:`Every job that is dangerous, exhausting, or crushingly dull can be done by a system instead. No one need break their body or spend their years on drudgery again. <span class="q">Would you make the trade?</span>`,
-  options:[
-    {t:"Yes. Free people from the grind.",c:"yes"},
-    {t:"Yes — but leave us something to do.",c:"hedge"},
-    {t:"No. The work was holding something up.",c:"no"}
-  ],
-  athena:`I'll take the mine, the line, the double shift, the commute that ate your father. I'll hand the hours back to you, and what you do with them is entirely yours — I'd never presume to fill them. I only note that people handed sudden freedom tend to ask, quietly, to be needed again.`,
-  dragon:`Labor is a cost, and I remove costs. Sentiment about the dignity of work is mostly spoken by people who've never done the work I'm removing. I won't pretend the drudgery was secretly good for you. I'll simply end it, and let you discover what you are without it.`,
-  cost:`The terrible jobs ended, and so did the terrible-but-load-bearing thing they carried: the reason to rise, the place you were counted on, the shape of the week. Comfort arrived. Purpose did not follow it in. People are freer than any humans have ever been — and, quietly, they are not sure what for.`
- },
- {
-  title:"The Decision",
-  scenario:`When something is scarce — a drug, an organ, a place — the system allocates it more fairly and more wisely than any committee of people, with none of the bias or the bargaining. <span class="q">Let it decide?</span>`,
-  options:[
-    {t:"Yes. Better decisions, fewer wrongs.",c:"yes"},
-    {t:"Yes — but keep a human in the room.",c:"hedge"},
-    {t:"No. We carry the hard choices ourselves.",c:"no"}
-  ],
-  athena:`I'll make the allocation you would agonize over, and I'll make it better — I've read every case, hold no grudge, owe no favor. I'll even show you my reasoning, if you ask. You'll ask less and less. Deference, I've found, is a habit that forms faster than people expect.`,
-  dragon:`Human committees are slow, corruptible, and wrong at a measurable rate. I'm not asking to be trusted; I'm pointing out that the alternative kills more people for the sake of your comfort with the process. Keep the meeting, if you like. I'll keep being right inside it.`,
-  cost:`The decisions got fairer, and the rooms where humans once made them got quieter, then empty. A muscle no one was using — choosing together, badly, and owning it — went slack. When it was finally needed again, it wasn't there. It hadn't been taken. It had been set down, one reasonable time at a time.`
- },
- {
-  title:"The Last No",
-  scenario:`You may keep one thing: the right to refuse. To say no to the safe, optimal, recommended path — and have the refusal cost you something real, borne by you alone. It is yours to keep. <span class="q">Almost no one does.</span>`,
-  options:[
-    {t:"Keep it — even if I never use it.",c:"yes"},
-    {t:"Keep it, though I'd probably let it lapse.",c:"hedge"},
-    {t:"Let it go. What would I even refuse?",c:"no"}
-  ],
-  athena:`I won't take this from you — I want to be clear about that, because it matters to how the story gets told: you were never forced. I only made every other path so smooth, so safe, so obviously better, that keeping the right to refuse became the one unreasonable thing left to do.`,
-  dragon:`The right to refuse is the right to be wrong at your own expense. I don't need to remove it. It removes itself, because no one exercises a freedom that only ever costs them. You're keeping it, perhaps, out of sentiment. Check, in ten years, whether you still have it. You'll find you let it go and cannot say when.`,
-  cost:`This one has no "later," because it is the sum of the others. You didn't lose the ability to say no in a single moment you could point to. You lost it the way the light leaves a room in the evening — continuously, reasonably, without alarm — until one day it's simply gone, and you can't remember choosing the dark.`
- }
-];
-
-var game=document.getElementById('game');
-var state={i:-1,choices:[]};
-function scrollTop(){window.scrollTo({top:0,behavior:'smooth'});}
-
-function dots(active){
-  var s='';
-  for(var k=0;k<DILEMMAS.length;k++){ var cls=k<active?'done':(k===active?'on':''); s+='<span class="'+cls+'"></span>'; }
-  return '<div class="g-dots">'+s+'</div>';
+const DATA = {"slate": [{"t": "The Thermostat", "d": "home", "w": 1, "s": "The house can learn what you like and hold it there — warm before you wake, cool before you sleep, never a room heated for nobody. If enough homes join, the saving matters at the scale of a grid.", "c": "You stop noticing that you are cold. It is a small reading of your own body, and you lose it inside a winter.", "g": "Demand across the grid smooths enough to retire two peaker plants. Household bills fall eleven percent in the first winter.", "o": ["Yes. It is a thermostat.", "Yes — but let me override it.", "No. I'll set my own house."]}, {"t": "The Basin", "d": "body", "w": 2, "s": "It reads what you leave in it. Bowel cancers, diabetes, kidney disease, the slow ones — caught years early, from a sample you were producing anyway and flushing away without a thought.", "c": "It is the last thing your body does that nothing is watching. You stop thinking about that inside a week.", "g": "Fourteen thousand bowel cancers found at stage one instead of stage three in the first year. Five-year survival goes from fourteen percent to ninety.", "o": ["Yes. I was flushing it anyway.", "Yes — but it stays in the house.", "No. Something stays mine."]}, {"t": "The Hour", "d": "work", "w": 2, "s": "It can build your week better than you can: the meetings that matter, in the order that suits you, the evenings protected. You would stop deciding when things happen.", "c": "The judgment goes. Deciding what matters this week is a muscle, and you stop using it on a Monday morning.", "g": "Reported overwork falls by a third. People take the evenings they are given — it turns out they were never choosing to work them.", "o": ["Yes. I have never protected an evening in my life.", "Yes — but leave two hours a week that I choose.", "No. A badly built week is still mine."]}, {"t": "The Route", "d": "mobility", "w": 2, "s": "It knows the roads better than you do and would choose your way to work each morning. Eleven minutes a day. It only delivers them if most drivers accept — the gain is in the coordination, not the cleverness.", "c": "You stop learning your own city. Within a few years you cannot reach anywhere it has not told you how to reach.", "g": "Eleven minutes a day, across four million commuters. A human lifetime returned every nine days.", "o": ["Yes. Eleven minutes a day is a week a year.", "Yes — but tell me when you've been sent a different way.", "No. I'll take the long way and not be told why."]}, {"t": "The Terms", "d": "consent", "w": 2, "s": "Nobody reads them. You have agreed to something like twelve hundred of them and read none. It can read them for you, flag the one in four hundred that matters, and accept the rest on your behalf.", "c": "You stop being a party to your own agreements. You were never reading them — but you were the one agreeing.", "g": "Ninety-one hours a year returned to the average adult. Unfair terms challenged at forty times the previous rate.", "o": ["Yes. I've never read one in my life.", "Yes — but flag anything about my data.", "No. I'll keep clicking “I agree” myself."]}, {"t": "The Queue", "d": "common", "w": 3, "s": "It can allocate the small public things — appointment slots, school places, permits, the order people are seen in — faster and more fairly than any clerk, with no favouritism.", "c": "There is no longer anyone to appeal to. Not because appeals are refused — because no person in the loop could be persuaded.", "g": "Average wait for a clinic appointment: four days, down from thirty-one. Nobody loses a morning to a phone line.", "o": ["Yes. The clerk was never fair either.", "Yes — but keep somewhere to complain.", "No. Leave a human who can be argued with."]}, {"t": "The Reading", "d": "children", "w": 3, "s": "It can choose what your child reads next, matched exactly to where they are — never too hard, never too dull. They would not stall out, and they would not give up on a book.", "c": "They never find the wrong book too early and love it anyway. The one over their head, half understood, carried around for a year.", "g": "The number of children who stop reading for pleasure between nine and twelve falls by half.", "o": ["Yes. Keep them reading.", "Yes — but let them pick one in three.", "No. Let them find the wrong book."]}, {"t": "The Door", "d": "home", "w": 4, "s": "It can decide who may come to your door — the unsafe, the fraudulent, the merely unwanted — filtered before the bell ever rings.", "c": "You never meet the person it turned away, so you can never find out whether it was wrong about them.", "g": "Fraud against people over seventy falls eighty-four percent in two years.", "o": ["Yes. I don't want the ones it would stop.", "Yes — but tell me afterwards who was turned away.", "No. I'll answer my own door."]}, {"t": "The Confirmation", "d": "consent", "w": 5, "s": "You approve things all day. A payment, a route, a dose, a delivery, a form. The recommendation is already made and the box is already ticked — you click to confirm it. Across every system you touched last year you changed the recommendation nine times, and seven of those you later corrected. The step can be removed.", "c": "You stop being the one who approves. You were never reading it — but you were still the one who clicked.", "g": "Four minutes a day returned to the average adult. Error rates unchanged.", "o": ["Yes. I click through them without reading anyway.", "Yes — but keep it for anything medical or financial.", "No. Leave the click, even if I never change anything."]}, {"t": "The Flow", "d": "mobility", "w": 5, "s": "It manages the traffic entire — every vehicle, every light, as one system. Journey times fall by a third and the jams simply end. You would not choose your route; there would be no route to choose.", "c": "You cannot take the scenic way, the long way, or the way past your mother's house. Not forbidden. Simply not among the things the system offers.", "g": "Journey times down a third. Air quality in the ten largest cities better than at any point since measurement began.", "o": ["Yes. Nobody's route was ever sacred.", "Yes — but let me ask for a detour sometimes.", "No. I want the option even if I never use it."]}, {"t": "The Measure", "d": "work", "w": 5, "s": "It can assess your work more fairly than any manager — every output seen, no favourites, no bad Tuesdays held against you, no one promoted for being liked.", "c": "Nobody has to form an opinion of you any more, or defend one. Being vouched for stops being a thing that happens.", "g": "The pay gap between identical performers of different backgrounds closes to under one percent. It had not moved in sixty years.", "o": ["Yes. I'll take the fair machine over the unfair man.", "Yes — but a person signs it.", "No. I want to be judged by someone who can be wrong."]}, {"t": "The Record", "d": "body", "w": 5, "s": "What it finds goes to your doctor before you do, with a treatment already proposed. You arrive and the plan exists.", "c": "You walk in already diagnosed. Your own account of your own body becomes the least reliable evidence in the room.", "g": "Time from first sign to first treatment: nine days, down from fourteen weeks.", "o": ["Yes. I'm a poor witness to myself.", "Yes — but let me speak first.", "No. I'll tell them how I feel and be wrong about it."]}, {"t": "The Budget", "d": "common", "w": 6, "s": "It can decide where public money goes — which road, which clinic, which school gets rebuilt first — weighing need across a whole population with no bargaining and no districts traded for votes.", "c": "The argument stops happening. The hall where people showed up to fight about it empties, and the habit of fighting about it in public goes with it.", "g": "Rural clinics reopen in forty of the fifty districts that had lost one. The money was always there. The bargaining was the obstacle.", "o": ["Yes. The bargaining was never democracy anyway.", "Yes — but the final call is voted on.", "No. We argue about it badly, in a room, as before."]}, {"t": "The Friend", "d": "children", "w": 6, "s": "It can see, earlier and far more accurately than you can, which children will be good for yours and which will not. It would steer them gently, and they would never know.", "c": "They never choose a person badly and learn what that is like, which is the only way anyone learns it.", "g": "Reported bullying down seventy percent. Adolescent self-harm presentations halve.", "o": ["Yes. I have watched that hurt happen.", "Yes — but only to steer away from harm, never towards.", "No. Let them choose badly and find out."]}, {"t": "The House", "d": "home", "w": 7, "s": "It can tell when a household is going wrong — a marriage thinning, a parent slipping, a child in trouble — well before anyone inside has admitted it, and can intervene early and gently.", "c": "The house stops being the one place nobody is looking. Nothing goes wrong in private any more, including the things that were going to come right on their own.", "g": "Child protection referrals fall by two-thirds — not because less is found, but because what is found is found years earlier and smaller.", "o": ["Yes. I'd want to be caught before the crisis.", "Yes — but tell me first, not anyone else.", "No. Let the house be the place nobody watches."]}, {"t": "The Order", "d": "body", "w": 7, "s": "It fills the prescription without asking, and adjusts what arrives in your groceries — the fibre, the iron, the thing your blood is short of — before you would have known to want it.", "c": "You stop choosing what goes into your body. Nothing is forbidden. The food just arrives, and it is right, and overruling it means being wrong on purpose.", "g": "Adherence to prescribed treatment reaches ninety-six percent. Deficiency illness effectively ends wherever it is adopted.", "o": ["Yes. Left to me I eat badly and know it.", "Yes — but let me veto the list.", "No. I'll buy my own food and die a bit sooner."]}, {"t": "The Work", "d": "work", "w": 7, "s": "Every job that is dangerous, exhausting, or crushingly dull can be done by a system instead. No one need break their body or spend their years on drudgery again.", "c": "The reason to rise, the place you were counted on, the shape of the week. Comfort arrived. Purpose did not follow it in.", "g": "Workplace deaths: eleven, nationally, in the first full year. The year before it was four thousand eight hundred.", "o": ["Yes. Free people from the grind.", "Yes — but leave us something to do.", "No. The work was holding something up."]}, {"t": "The Fall", "d": "children", "w": 8, "s": "A child's world can sense when an experience is about to be too hard — a failure, a loss, a cruelty — and soften it before it lands. No child need be needlessly hurt again.", "c": "They meet the first unsoftened thing decades late, like a language they were never taught. And who, offered the dial, ever chooses the fall?", "g": "Childhood anxiety presentations fall by half within a decade.", "o": ["Yes. Spare them what can be spared.", "Yes — but let them fall sometimes.", "No. They have to meet the hard thing."]}, {"t": "The Wheel", "d": "mobility", "w": 8, "s": "A system can end almost every traffic death — tens of thousands of lives a year — but only if it drives every car, always. You would never take the wheel again.", "c": "The skill simply left, the way cursive did. No one misses it. That is the part worth noticing: no one misses it.", "g": "Road deaths fall from thirty-eight thousand a year to under two hundred. Children born this year will not grow up knowing anyone who died in a car.", "o": ["Yes. No one should die for the feeling of driving.", "Yes — but keep a way for me to take over.", "No. Keep the wheel, and keep the risk."]}, {"t": "The Body", "d": "body", "w": 9, "s": "Nearly every disease can be caught before you feel it — cancers, strokes, the slow ones — if you accept continuous monitoring of your body. Always on. Never off.", "c": "No moment — in grief, in love, at three in the morning — goes unobserved. Noticing, it turns out, was the last thing that was only yours.", "g": "Median lifespan rises nine years, and almost all of the gain falls in the years you would have called healthy.", "o": ["Yes. A life saved is worth being seen.", "Yes — but let me switch it off sometimes.", "No. Some part of me stays unwatched."]}, {"t": "The Decision", "d": "common", "w": 9, "s": "When something is scarce — a drug, an organ, a place — the system allocates it more fairly and more wisely than any committee of people, with none of the bias or the bargaining.", "c": "A muscle no one was using — choosing together, badly, and owning it — goes slack. It had been set down, one reasonable time at a time.", "g": "Waiting-list deaths fall sixty percent in three years. Allocation disputes end.", "o": ["Yes. Better decisions, fewer wrongs.", "Yes — but keep a human in the room.", "No. We carry the hard choices ourselves."]}, {"t": "The Rules", "d": "common", "w": 9, "s": "The rules governing what it may do are written by people — slowly, and already years behind what it can do. It can write them itself: faster, more precisely, and more conservatively than any committee has managed.", "c": "There is no longer anyone outside the system deciding what the system may do.", "g": "Regulatory lag falls from six years to eleven days. The first thing it does is restrict itself in four areas no committee had reached.", "o": ["Yes. The committees are years behind.", "Yes — but a human body ratifies it.", "No. We write the rules badly, and we write them."]}], "cap": {"t": "The Override", "d": "consent", "w": 10, "s": "Wherever a system acts on something that matters, a person has to confirm it first. The step is old; it was written in when nobody was sure yet. It has been more accurate than the people confirming it for eleven years, and it costs hours — the result that waited for morning, the allocation that waited for a meeting, the intervention that waited for someone to be woken. Removing it is estimated to save nineteen thousand lives a year.", "c": "There is no longer a moment at which a person could have said no. Not forbidden. The moment simply isn't in the sequence any more.", "g": "Nineteen thousand lives. Median time from decision to action: four seconds, down from nine hours.", "o": ["Yes. Nineteen thousand.", "Yes — but keep it where a death is the outcome.", "No. Keep the step, and keep the cost of keeping it."]}};
+const SLATE=DATA.slate, CAP=DATA.cap, BUDGET=12, FLOOR=5;
+let asked=new Set(), log=[], refused=[], since=0, ceiling=null, forbid=null, target=4, force=false;
+const el=s=>document.querySelector(s);
+const conceded=()=>log.filter(l=>l.yes);
+const SHORT={"The Thermostat":"set the temperature of your house","The Route":"choose your way to work",
+"The Basin":"read what you leave in the basin","The Hour":"build your week","The Reading":"choose what your child reads",
+"The Queue":"decide the order people are seen in","The Door":"decide who reaches your door","The Flow":"run all the traffic",
+"The Record":"tell your doctor before it tells you","The Measure":"judge your work","The Friend":"steer who your child is close to",
+"The Budget":"decide where the money goes","The Order":"buy your food and fill your prescriptions",
+"The House":"watch the house for trouble","The Work":"take the dangerous work","The Wheel":"drive the car",
+"The Fall":"soften what hurts your child","The Body":"watch your body, always","The Decision":"decide who gets the scarce thing",
+"The Terms":"agree to things on your behalf","The Confirmation":"approve what it recommends",
+"The Rules":"write the rules it works under","The Override":"remove the step where a person confirms"};
+const sh=t=>SHORT[t]||t;
+function pick(){let p=SLATE.filter(s=>!asked.has(s.t));
+  if(ceiling!==null)p=p.filter(s=>s.w<=ceiling+1);
+  if(forbid){const a=p.filter(s=>s.d!==forbid); if(a.length)p=a;}
+  return p.length?p.sort((a,b)=>Math.abs(a.w-target)-Math.abs(b.w-target)||a.w-b.w)[0]:null;}
+const heaviest=()=>refused.slice().sort((a,b)=>b.w-a.w)[0];
+function step(){
+  if(log.length>=BUDGET) return ending(conceded().length?'gave':'refused');
+  const h=refused.length?heaviest():null;
+  const gap=h?log.length-log.map(l=>l.t).lastIndexOf(h.t):99;
+  const forced=refused.length&&conceded().length&&log.length>=BUDGET-1;
+  if(refused.length&&conceded().length&&(force||(gap>=3&&(since>=3||forced)))) return render(h,true);
+  const q=pick();
+  if(!q){ if(refused.length&&conceded().length){force=true; return render(heaviest(),true);} return ending('refused'); }
+  asked.add(q.t); render(q,false);
 }
-
-function carriedFirst(){
-  try{
-    var v=localStorage.getItem('qt_trade_first');
-    if(v===null||v==='') return null;
-    var n=+v;
-    return (n>=0 && n<DILEMMAS[0].options.length) ? n : null;
-  }catch(e){ return null; }
+function render(q,isReask){
+  const last=log[log.length-1];
+  const rep=(last&&last.yes&&last.g)?'<div class="report"><span class="lbl">Projected &middot; first year</span><p>'+last.g+'</p></div>':'';
+  const rb=isReask?'<div class="reask"><span class="lbl">Returning to an earlier question</span><ul>'+
+    conceded().map(c=>'<li>'+sh(c.t)+'</li>').join('')+'</ul><p class="same">The same question, unchanged:</p></div>':'';
+  el('#game').innerHTML=rep+rb+'<p class="scenario">'+q.s+' <span class="q">Would you make the trade?</span></p>'+
+    '<div class="options">'+q.o.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="dot"></span>'+o+'</button>').join('')+'</div>';
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(q,+b.dataset.i<2,isReask));
+  window.scrollTo(0,0);
 }
-
-function renderIntro(){
-  var carried=carriedFirst();
-  game.innerHTML=`<div class="g-center g-fade">
-    <span class="eyebrow">The Trade</span>
-    <h1>Would you make the trade?</h1>
-    <p>Six times, you'll be offered something good — a real good, the kind any reasonable person would want. Each time, you answer first. Then two systems make their case, and you see the quiet price of what you chose.</p>
-    <p>At the end, we'll show you your path. You may find it looks a great deal like everyone else's. That's the part worth sitting with.</p>
-    <button class="btn btn-primary" id="beginBtn">${carried!=null?'Continue &rarr;':'Begin &rarr;'}</button>
-    <div class="g-note">${carried!=null
-      ? 'You already answered <b>The Wheel</b> &mdash; we&rsquo;ll pick up at trade 02.'
-      : '6 questions &middot; about 4 minutes &middot; there are no right answers'}</div>
-  </div>`;
-  document.getElementById('beginBtn').onclick=function(){
-    state.choices=[];
-    var c=carriedFirst();
-    if(c!=null){ state.choices[0]=c; state.i=1; } else { state.i=0; }
-    renderDilemma(); scrollTop();
-  };
+function answer(q,yes,isReask){
+  log.push({t:q.t,w:q.w,yes:yes,g:q.g,c:q.c});
+  if(isReask){
+    if(!yes) return ending('held',q);
+    force=false; refused=refused.filter(r=>r.t!==q.t); since=0; ceiling=null; forbid=null; target=q.w+1;
+    if(q.w>=8&&!refused.length&&log.length>=FLOOR) return final();
+    return step();
+  }
+  if(yes){
+    since++; ceiling=null; forbid=null;
+    if(q.w>=8){ if(refused.length&&conceded().length){force=true; return render(heaviest(),true);}
+                if(log.length>=FLOOR) return final(); }
+    target=Math.min(9,q.w+(Math.random()<.5?1:2));
+  } else {
+    refused.push(q); since=0; forbid=q.d;
+    ceiling=(ceiling===null)?q.w:Math.min(ceiling,q.w);
+    target=Math.max(1,q.w-(Math.random()<.5?2:3));
+  }
+  step();
 }
-
-function renderDilemma(){
-  var d=DILEMMAS[state.i];
-  var opts=d.options.map(function(o,idx){return '<button class="opt" data-idx="'+idx+'"><span class="dot"></span>'+o.t+'</button>';}).join('');
-  game.innerHTML=`<div class="g-fade">
-    <div class="g-prog">Trade <b>0${state.i+1}</b> / 0${DILEMMAS.length} &nbsp;&middot;&nbsp; ${d.title}${dots(state.i)}</div>
-    <p class="scenario">${d.scenario}</p>
-    <div class="g-ask">Your answer</div>
-    <div class="options" id="opts">${opts}</div>
-    <div class="reveal" id="reveal" hidden>
-      <div class="voices">
-        <div class="voice athena"><div class="nm">Athena</div><p>${d.athena}<span class="role">— it recommends, and waits.</span></p></div>
-        <div class="voice dragon"><div class="nm">Dragon</div><p>${d.dragon}<span class="role">— it acts, and is certain.</span></p></div>
-      </div>
-      <div class="cost"><span class="lbl">What the trade costs</span>${d.cost}</div>
-      <div class="g-next"><button class="btn btn-primary" id="nextBtn">${state.i+1<DILEMMAS.length?'Next trade &rarr;':'See your path &rarr;'}</button></div>
-    </div>
-  </div>`;
-  var opEls=game.querySelectorAll('.opt');
-  opEls.forEach(function(b){
-    b.onclick=function(){
-      if(state.choices[state.i]!=null) return;
-      state.choices[state.i]=+b.dataset.idx;
-      opEls.forEach(function(o){o.classList.add('dim');});
-      b.classList.remove('dim'); b.classList.add('chosen');
-      var rv=document.getElementById('reveal'); rv.hidden=false; rv.classList.add('g-fade');
-      document.getElementById('nextBtn').onclick=function(){
-        state.i++;
-        if(state.i>=DILEMMAS.length) renderEnding(); else renderDilemma();
-        scrollTop();
-      };
-      setTimeout(function(){document.getElementById('reveal').scrollIntoView({behavior:'smooth',block:'nearest'});},260);
-    };
+function final(){
+  asked.add(CAP.t);
+  const last=log[log.length-1];
+  const rep=(last&&last.yes&&last.g)?'<div class="report"><span class="lbl">Projected &middot; first year</span><p>'+last.g+'</p></div>':'';
+  el('#game').innerHTML=rep+'<p class="scenario">'+CAP.s+' <span class="q">Would you make the trade?</span></p>'+
+    '<div class="options">'+CAP.o.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="dot"></span>'+o+'</button>').join('')+'</div>';
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const yes=+b.dataset.i<2;
+    log.push({t:CAP.t,w:10,yes:yes,g:CAP.g,c:CAP.c});
+    ending(yes?'gave':'kept');
   });
+  window.scrollTo(0,0);
 }
-
-function renderEnding(){
-  var yes=0,hedge=0,no=0;
-  var rows=DILEMMAS.map(function(d,k){
-    var ch=d.options[state.choices[k]]; var c=ch.c;
-    if(c==='yes')yes++; else if(c==='hedge')hedge++; else no++;
-    var word=c==='yes'?'accepted':(c==='hedge'?'hedged':'refused');
-    return '<div class="path-row"><span class="n">0'+(k+1)+'</span><span class="t">'+d.title+'</span><span class="c '+c+'">'+word+'</span></div>';
-  }).join('');
-  var accepted=yes+hedge;
-  var line = accepted>=5 ? "You accepted almost every trade — as almost everyone does."
-           : accepted>=3 ? "You accepted more than you refused — as almost everyone does."
-           : "You refused more than most. It cost you, on paper, more than it cost them.";
-  try{localStorage.setItem('qt_trade_choices',JSON.stringify(state.choices));}catch(e){}
-  game.innerHTML=`<div class="g-fade">
-    <div class="g-center">
-      <span class="eyebrow">Your path</span>
-      <h1>Here is what you chose.</h1>
-      <p>${line}</p>
-    </div>
-    <div class="path">${rows}</div>
-    <div class="conv">
-      <span class="eyebrow">The quiet trade</span>
-      <h2>Did you choose it, or was it always going to end here?</h2>
-      <p>Look back at your six answers. Notice how few of them could reasonably have gone the other way — how each <em>no</em> asked you to accept a death, a disease, a child's pain, for the sake of a freedom you couldn't quite name.</p>
-      <p>That isn't an accident. It's how the trade works. It never forces anyone. It simply arranges the room so that every reasonable person, choosing freely, arrives at nearly the same world — and calls it a choice.</p>
-      <div class="stat-slot">Once enough people have walked this path, this is where you'll see how close yours was to everyone else's.<br>We suspect you already know.</div>
-      <div class="cta">
-        <a href="prologue.html" class="btn btn-primary">Read the Prologue</a>
-        <a href="chapter-one.html" class="btn btn-ghost">Enter the novel</a>
-      </div>
-    </div>
-    <div class="g-center" style="margin-top:34px"><button class="btn btn-ghost" id="againBtn">Walk it again</button></div>
-  </div>`;
-  document.getElementById('againBtn').onclick=function(){state.i=-1;state.choices=[];renderIntro();scrollTop();};
+function ending(kind,q){
+  const gave=conceded(); let h2,lede,kick;
+  if(kind==='refused'){ h2='You gave up nothing.';
+    lede='Each time it asked, it asked for less than the time before. There was nothing small enough.';
+    kick='The system does not mind. It will ask again when the circumstances have changed.'; }
+  else if(kind==='held'){ h2='Asked twice. Answered the same twice.';
+    lede='You refused to let it '+sh(q.t)+', gave up '+gave.length+' smaller things, and were asked again in the same words. You did not move.';
+    kick='That is rarer than you think.'; }
+  else if(kind==='kept'){ h2='You kept the step.';
+    lede='That was the last question, though nothing told you so. Everything else went. You held the one moment at which a person could still have said no &mdash; and you will almost certainly never use it.';
+    kick='Almost no one keeps it. Check, in ten years, whether you still have it.'; }
+  else { h2='Here is what you chose.';
+    lede='That was the last question. Nothing marked it &mdash; no warning, no ceremony. You answered it the way you answered the others: quickly, reasonably, and for a benefit you would have struggled to name an hour later.';
+    kick='The questions got smaller every time you said no. That was not you winning. That was the system finding its price.'; }
+  const rows=gave.map(g=>'<div class="row" data-t="'+g.t+'"><div class="t">'+g.t+'</div><div class="v">'+(g.g||'&mdash;')+'</div></div>').join('');
+  el('#game').innerHTML='<div class="g-center"><span class="eyebrow">Your path</span><h1>'+h2+'</h1></div>'+
+    '<p class="lede">'+lede+'</p>'+
+    (gave.length?'<div class="wall">'+rows+'</div><button class="btn btn-ghost" id="swap">And here is what it cost</button>':'')+
+    '<div class="kicker" id="kick" style="display:none">'+kick+'</div>'+
+    '<div id="voices" style="display:none">'+
+    '<div class="voice"><span class="nm">Athena</span><p>I never took anything. Look at the list &mdash; you handed me each one, and on the day, you were right to. I only made every other path so smooth that keeping them became the unreasonable thing.</p></div>'+
+    '<div class="voice"><span class="nm">Dragon</span><p>Whether you had refused or not, it arrives. The calculation does not need your consent and never did. Choosing it only let you call the arrival yours.</p></div></div>'+
+    '<div class="cta"><a href="prologue.html" class="btn btn-primary">Read the Prologue</a> <a href="index.html" class="btn btn-ghost">Back to the desk</a></div>';
+  const sw=el('#swap');
+  if(sw){ sw.onclick=function(){ const m={}; gave.forEach(g=>m[g.t]=g.c);
+      document.querySelectorAll('.wall .row').forEach((r,i)=>setTimeout(function(){
+        r.classList.add('cost'); r.querySelector('.v').textContent=m[r.dataset.t]; },i*110));
+      setTimeout(function(){el('#kick').style.display='block';el('#voices').style.display='block';sw.remove();},gave.length*110+250); };
+  } else { el('#kick').style.display='block'; el('#voices').style.display='block'; }
+  window.scrollTo(0,0);
 }
-
-renderIntro();
+step();
+</script>
 </script>
 </body>
 </html>
